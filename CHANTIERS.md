@@ -749,5 +749,5 @@ hors dépôt (ou `BETA_DS2_ENV`), rôle Postgres en lecture seule ; sans ce fich
 
 | # | Reste | Statut |
 |---|---|---|
-| **SE1** | Brancher sur la vraie base DS2 : où DS2 est déployé (schéma `ds2` dans la base DS1, ou base à part) | 🔴 décision de Jonas |
+| ~~SE1~~ | ~~Brancher sur la vraie base DS2 : où DS2 est déployé (schéma `ds2` dans la base DS1, ou base à part)~~ | ✅ **fermée 28/11** — Jonas : la base de DS2 rentre dans DS1. Schéma `ds2` de la base DS1 (conteneur `ds1-db`), code `jofari/DS2-cloud` dans `/opt/ds2/code`, timer `ds2-pipeline` toutes les 5 min, version `finbert-v2`. L'onglet lit avec le rôle `beta_lecture` (lecture seule) |
 | **SE2** | Le sentiment n'est relié aux prix par aucun test : ce n'est pas un signal. Tout usage en stratégie passe par un préenregistrement (invariant n° 4) | 🟠 ouverte |

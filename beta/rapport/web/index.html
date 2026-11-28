@@ -574,9 +574,10 @@
         <p class="sous" style="margin-top:10px"><b>Solde net</b> = (haussiers − baissiers) / articles de
           la fenêtre : un simple compte. <b>Score DS2</b> = somme de la vue <code>ds2.v_score_jour</code>
           de DS2 (sens × décile de la probabilité × coefficient de la source), relue telle quelle.
-          ⚠️ Le décile est calculé sur tout l'historique : le score d'un jour passé change quand de
-          nouveaux articles arrivent. Fenêtres glissantes depuis maintenant, heure de réception de la
-          news (UTC).</p>
+          Depuis <code>finbert-v2</code>, le décile compare chaque article aux 30 jours qui le
+          précèdent : le score d'un jour passé ne change plus après coup (la version
+          <code>finbert-mvp</code> le calculait sur tout l'historique). Fenêtres glissantes depuis
+          maintenant, heure de réception de la news (UTC).</p>
       </div>
 
       <div class="carte">
