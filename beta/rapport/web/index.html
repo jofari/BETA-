@@ -583,6 +583,9 @@
       <div class="carte">
         <h2>Par marché</h2>
         <p class="sous">Un article qui cite deux actifs du même marché n'y compte qu'une fois.
+          Depuis <code>finbert-v3</code>, un article qui ne nomme aucun actif suivi est rattaché
+          directement à son marché (« Eurozone GDP… » → Macro), et le forex n'a plus de sens par
+          paire : tous ses articles comptent ici seulement (décision du 28/11).
           Cliquer sur une ligne affiche son détail plus bas.</p>
         <div class="tableau-wrap" id="sentiment-marches"></div>
       </div>
@@ -590,8 +593,9 @@
       <div class="carte">
         <h2>Par actif</h2>
         <p class="sous">Le sentiment est celui de l'article entier, recopié sur chaque actif qu'il
-          cite. Pour le forex, « haussier » veut dire que FinBERT juge le texte positif : ce n'est pas
-          forcément le sens de la paire (« le yen se renforce » est positif mais fait baisser USDJPY).</p>
+          cite. En <code>finbert-v3</code>, les paires de devises n'ont plus de ligne : FinBERT lit
+          le ton de la phrase, pas le sens de la devise (« le yen se renforce » est positif mais
+          fait baisser USDJPY). Les lignes forex de <code>finbert-v2</code> restent consultables.</p>
         <div class="tableau-wrap" id="sentiment-actifs"></div>
       </div>
 

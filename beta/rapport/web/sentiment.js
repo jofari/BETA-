@@ -1,6 +1,7 @@
 /* BETA — onglet Sentiment (DS2, 28/11). Relit ce que le pipeline DS2 de Jonas a ecrit :
    sentiment FinBERT des news de DS1, par actif et par marche. Rien n'est classe ni recalcule
-   ici ; le serveur compte ce qui est en base et relit la vue ds2.v_score_jour.
+   ici ; le serveur compte ce qui est en base et relit les vues ds2.v_score_jour (par actif)
+   et ds2.v_score_marche_jour (par marche, chaque article une fois).
    Ce n'est PAS un signal : aucun test preregistre ne lie ce sentiment aux prix.
    Les utilitaires d'app.js (preparer, couleur, vide) ne servent qu'a l'execution : app.js est
    charge apres ce fichier. */
@@ -12,7 +13,11 @@ const SENTIMENT = (() => {
   const MARCHES = { crypto: "Crypto", forex: "Forex", indice: "Indices",
                     matieres_premieres: "Matières premières", macro: "Macro (banques centrales)" };
   const FENETRES = { "24h": "24 heures", "7j": "7 jours", "30j": "30 jours" };
-  const RAISONS = { aucun_actif: "aucun actif détecté", texte_vide: "texte vide",
+  /* aucun_actif : finbert-v2 ; aucune_cible et revue_multi_actifs : finbert-v3 (ni actif ni
+     marché ; « news wrap » exclues, décision de Jonas du 28/11). */
+  const RAISONS = { aucun_actif: "aucun actif détecté", aucune_cible: "ni actif ni marché détecté",
+                    revue_multi_actifs: "revues multi-actifs exclues",
+                    doublon_titre: "doublons de titre", texte_vide: "texte vide",
                     erreur_modele: "erreur du modèle" };
   const SENS = { bullish: ["haussier", "pos"], bearish: ["baissier", "neg"],
                  neutral: ["neutre", "muet"] };
@@ -99,7 +104,7 @@ const SENTIMENT = (() => {
       const actif = etat.choix && etat.choix.par === par && etat.choix.groupe === l.groupe;
       return `<tr class="cliquable ${actif ? "choisi" : ""}" data-par="${par}" data-groupe="${echapper(l.groupe)}">
         <td><b>${echapper(par === "actif" ? l.groupe : nomMarche(l.groupe))}</b></td>
-        ${par === "actif" ? `<td>${echapper(nomMarche(l.classe_actif))}</td>` : ""}
+        ${par === "actif" ? `<td>${echapper(nomMarche(l.marche))}</td>` : ""}
         <td>${ent(l.n_24h)}</td><td>${ent(l.n_7j)}</td><td>${ent(l.n_30j)}</td>
         <td>${barre(l, f)}</td>
         <td>${ent(l["haussiers_" + f])}</td><td>${ent(l["baissiers_" + f])}</td>
@@ -176,11 +181,11 @@ const SENTIMENT = (() => {
                           : echapper(a.titre);
       return `<tr><td class="muet">${quand(a.ts_recu)}</td><td>${echapper(a.source)}</td>
         <td class="${cls}">${lib}</td><td>${manque(a.proba) ? "—" : (100 * a.proba).toFixed(0) + " %"}</td>
-        <td>${echapper(a.actifs || "")}</td><td class="muet">${echapper(a.texte_utilise)}</td>
+        <td>${echapper(a.cibles || "")}</td><td class="muet">${echapper(a.texte_utilise)}</td>
         <td class="sentiment-titre">${titre}</td></tr>`;
     }).join("");
     $$("#sentiment-articles").innerHTML = lignes
-      ? `<table><thead><tr><th>reçu</th><th>source</th><th>sentiment</th><th>proba</th><th>actifs</th>
+      ? `<table><thead><tr><th>reçu</th><th>source</th><th>sentiment</th><th>proba</th><th>cibles</th>
          <th>texte lu</th><th>titre</th></tr></thead><tbody>${lignes}</tbody></table>`
       : '<p class="vide">Aucun article.</p>';
   }

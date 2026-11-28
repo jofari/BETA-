@@ -1,8 +1,9 @@
 """Onglet « Sentiment » : relit ce que le pipeline DS2 a ecrit (sentiment FinBERT des news).
 
 DS2 est le projet de Jonas (depot `jofari/DS2`) : il classe chaque news de DS1 avec FinBERT,
-detecte les actifs cites et ecrit `ds2.clasifications` ; la vue `ds2.v_score_jour` donne son
-score par actif et par jour. Ici, RIEN n'est classe ni recalcule a la place de DS2 : on compte
+rattache chaque news a un actif ou, a defaut, a un marche (finbert-v3) et ecrit
+`ds2.clasifications` ; les vues `ds2.v_score_jour` (par cible) et `ds2.v_score_marche_jour`
+(par marche, chaque article une fois) donnent son score par jour. Ici, RIEN n'est classe ni recalcule a la place de DS2 : on compte
 ce qui est en base et on relit sa vue, en lecture seule.
 
 Ce que l'onglet n'est PAS : un signal. Aucun test preregistre ne lie ce sentiment aux prix ;
@@ -93,24 +94,30 @@ SQL_NEWS = """
     FROM public.news
 """
 
-# Un article cite par plusieurs actifs a une ligne par actif, avec le MEME sentiment. Par
-# actif, chaque ligne compte ; par marche, un article ne compte qu'une fois (DISTINCT).
+# finbert-v3 (DS2, decision de Jonas du 28/11, option A) : chaque ligne de ds2.clasifications
+# a une `cible` qui est soit un actif ('BTC'...), soit un marche ('crypto'...) ; `type_cible`
+# dit lequel, et `marche` est toujours rempli. Les lignes finbert-v2 sont toutes de type actif.
+# Par actif : seules les lignes de type actif. Par marche : toutes les lignes du marche, et un
+# article ne compte qu'une fois (DISTINCT ; meme sentiment sur toutes ses lignes).
+# {cle} et {filtre} viennent de _par(), jamais de l'URL.
 SQL_GROUPES = """
     WITH c AS (
-        SELECT c.{cle} AS groupe, c.classe_actif, c.article_id, c.sentiment, n.ts_recu
+        SELECT c.{cle} AS groupe, c.marche, c.article_id, c.sentiment, n.ts_recu
         FROM ds2.clasifications c JOIN public.news n ON n.id = c.article_id
-        WHERE c.version_modele = %(v)s
+        WHERE c.version_modele = %(v)s {filtre}
     )
-    SELECT groupe, max(classe_actif) AS classe_actif,
+    SELECT groupe, max(marche) AS marche,
            count(DISTINCT article_id) AS total,
            max(ts_recu) AS dernier_article,
            {colonnes}
     FROM c GROUP BY groupe
 """
 
+# Score : v_score_jour par cible (actifs), v_score_marche_jour par marche (article compte
+# une fois par marche).
 SQL_SCORE = """
     SELECT {cle} AS groupe, {colonnes}
-    FROM ds2.v_score_jour WHERE version_modele = %(v)s GROUP BY {cle}
+    FROM {vue_score} WHERE version_modele = %(v)s {filtre_vue} GROUP BY {cle}
 """
 
 SQL_SERIE = """
@@ -118,7 +125,7 @@ SQL_SERIE = """
         SELECT c.{cle} AS groupe, c.article_id, c.sentiment,
                date_trunc('day', n.ts_recu AT TIME ZONE 'UTC') AS jour
         FROM ds2.clasifications c JOIN public.news n ON n.id = c.article_id
-        WHERE c.version_modele = %(v)s AND c.{cle} = %(g)s
+        WHERE c.version_modele = %(v)s AND c.{cle} = %(g)s {filtre}
           AND n.ts_recu >= now() - make_interval(days => %(j)s)
     )
     SELECT jour::date AS jour,
@@ -130,20 +137,29 @@ SQL_SERIE = """
 
 SQL_SCORE_SERIE = """
     SELECT (jour AT TIME ZONE 'UTC')::date AS jour, sum(score) AS score
-    FROM ds2.v_score_jour
-    WHERE version_modele = %(v)s AND {cle} = %(g)s
+    FROM {vue_score}
+    WHERE version_modele = %(v)s AND {cle} = %(g)s {filtre_vue}
       AND jour >= now() - make_interval(days => %(j)s)
     GROUP BY 1 ORDER BY 1
 """
 
+# Un article rattache a plusieurs cibles du meme marche (BTC + ETH) n'apparait qu'une fois.
 SQL_ARTICLES = """
-    SELECT n.ts_recu, n.source, n.titre, n.url, c.sentiment, c.proba, c.texte_utilise,
-           (SELECT string_agg(c2.actif, ' ' ORDER BY c2.actif) FROM ds2.clasifications c2
-             WHERE c2.article_id = c.article_id AND c2.version_modele = c.version_modele) AS actifs
+    SELECT DISTINCT ON (n.ts_recu, n.id)
+           n.ts_recu, n.source, n.titre, n.url, c.sentiment, c.proba, c.texte_utilise,
+           (SELECT string_agg(c2.cible, ' ' ORDER BY c2.cible) FROM ds2.clasifications c2
+             WHERE c2.article_id = c.article_id AND c2.version_modele = c.version_modele) AS cibles
     FROM ds2.clasifications c JOIN public.news n ON n.id = c.article_id
-    WHERE c.version_modele = %(v)s AND c.{cle} = %(g)s
-    ORDER BY n.ts_recu DESC LIMIT %(n)s
+    WHERE c.version_modele = %(v)s AND c.{cle} = %(g)s {filtre}
+    ORDER BY n.ts_recu DESC, n.id DESC LIMIT %(n)s
 """
+
+PAR = {
+    "actif": {"cle": "cible", "filtre": "AND c.type_cible = 'actif'",
+              "vue_score": "ds2.v_score_jour", "filtre_vue": "AND type_cible = 'actif'"},
+    "marche": {"cle": "marche", "filtre": "",
+               "vue_score": "ds2.v_score_marche_jour", "filtre_vue": ""},
+}
 
 
 def _colonnes_comptes() -> str:
@@ -171,10 +187,10 @@ def _param(params: dict, cle: str, defaut=None):
     return v
 
 
-def _cle(par: str) -> str:
-    if par not in ("actif", "marche"):
+def _par(par: str) -> dict:
+    if par not in PAR:
         raise ValueError("`par` vaut actif ou marche")
-    return "actif" if par == "actif" else "classe_actif"
+    return PAR[par]
 
 
 def _lignes(curs, sql: str, params: dict) -> list[dict]:
@@ -197,11 +213,11 @@ def _soldes(ligne: dict) -> dict:
 
 
 def _groupes(curs, version: str, par: str) -> list[dict]:
-    cle = _cle(par)
-    lignes = _lignes(curs, SQL_GROUPES.format(cle=cle, colonnes=_colonnes_comptes()),
+    p = _par(par)
+    lignes = _lignes(curs, SQL_GROUPES.format(**p, colonnes=_colonnes_comptes()),
                      {"v": version})
     scores = {s["groupe"]: s for s in _lignes(
-        curs, SQL_SCORE.format(cle=cle, colonnes=_colonnes_score()), {"v": version})}
+        curs, SQL_SCORE.format(**p, colonnes=_colonnes_score()), {"v": version})}
     for ligne in lignes:
         s = scores.get(ligne["groupe"], {})
         for nom in FENETRES:
@@ -252,7 +268,7 @@ def vue(params: dict | None = None) -> dict:
 def detail(params: dict) -> dict:
     """Serie quotidienne et derniers articles d'un actif ou d'un marche."""
     par = _param(params, "par", "actif")
-    cle = _cle(par)
+    morceaux = _par(par)
     groupe = _param(params, "groupe") or ""
     if not NOM_ACTIF.match(groupe):
         raise ValueError("parametre `groupe` invalide")
@@ -265,12 +281,12 @@ def detail(params: dict) -> dict:
         if version is None:
             return {"branche": True, "serie": [], "articles": []}
         p = {"v": version, "g": groupe, "j": JOURS_SERIE, "n": ARTICLES_MAX}
-        serie = _lignes(curs, SQL_SERIE.format(cle=cle), p)
+        serie = _lignes(curs, SQL_SERIE.format(**morceaux), p)
         scores = {s["jour"]: _nombre(s["score"])
-                  for s in _lignes(curs, SQL_SCORE_SERIE.format(cle=cle), p)}
+                  for s in _lignes(curs, SQL_SCORE_SERIE.format(**morceaux), p)}
         for ligne in serie:
             ligne["score"] = scores.get(ligne["jour"])
-        articles = _lignes(curs, SQL_ARTICLES.format(cle=cle), p)
+        articles = _lignes(curs, SQL_ARTICLES.format(**morceaux), p)
         for a in articles:
             a["proba"] = _nombre(a["proba"])
         return {"branche": True, "version": version, "par": par, "groupe": groupe,
