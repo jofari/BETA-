@@ -44,6 +44,7 @@ Tout ce qui attend une réponse, en une table. Le détail des sections closes es
 | **MOMENTUM30_BTC** | Relire le préenregistrement et qualifier (recherche ou exploration), puis décider de la suite (paper, ouverture unique du hold-out 2025+) | 10/11 | § ci-dessous |
 | **MOMENTUM30_BTC_GARDE** | Mesurée le 19/11 à la demande de Jonas (« entre-la dans BETA en candidate invest ») : momentum 30 j sur le BTC + garde de baisse de 20 %. **Verdict du programme : INFIRMÉE** (conditions d et e fausses : MDD −55,2 % contre −47,4 % sans garde, Sharpe 1,02 contre 1,16). Exploration (période déjà vue). Attend : relecture ; avis de Claude = ne plus empiler de variantes sur 2019-2024, décider de la suite de MOMENTUM30_BTC | 19/11 | `rapports/MOMENTUM30_BTC_GARDE/` |
 | **Fiche de robustesse** | Brancher la fiche informative du 15/11 dans le rapport d'expérience du programme, ou la garder à part ? | 15/11 | § 15/11 ci-dessous |
+| **Cascade de liquidation – version 1** | Lecture de « hold-out sur la période 2 » (interprétation de Claude, à confirmer) ; ensuite, relecture du préenregistrement avant mesure | 04/12 | § Cascade de liquidation ci-dessous |
 
 ## B-a / B-b / B-c — ce que les mesures d'ARIT du 05-06/09 mettent sur la table
 
@@ -166,3 +167,34 @@ cinquième décimale.
 **Ouvert** : (1) brancher la fiche dans le rapport d'expérience, ou non ; (2) les décisions 2 à 9
 de l'audit des portes ont maintenant leurs outils (Memmel et volatilité égale pour S8, PSR et
 durée minimale pour S2, drawdown par blocs pour S4, SPA pour S7) — les règles restent à décider.
+
+
+## Hypothèse cascade de liquidation – version 1 (04/12/2026)
+
+Mission de Jonas (04/12) : stratégie BTC perpétuels « dans le sens de la cascade » près des
+clusters de liquidation, bascule en sweep si rien dans les 30 min ; spécification de Claude :
+`/root/rapports/2026-12-04_cascade-liquidation-v1_specification.md` (VPS). Réponses de Jonas aux
+cinq questions, le 04/12, mot pour mot entre guillemets :
+
+1. **Hold-out** — « hold-out sur la période 2 ». **Lecture de Claude, à confirmer** : sur les
+   données que seul DS1 possède (liquidations, carnet 20 niveaux, positions, à partir du
+   02/10/2026), période 1 = entraînement du 02/10/2026 au 19/11/2026 inclus ; **période 2 =
+   hold-out scellé du 20/11/2026 au 04/12/2026** (deux semaines), ouvert une seule fois après le
+   gel. Tout ce qui se teste sans ces données s'entraîne sur l'historique public dans le train de
+   BETA (2023-2024, `holdout.borner_train()`) ; le hold-out de BETA (2025+) reste scellé. Après
+   le 04/12 : paper en direct seulement. ⚠️ Avant cette décision, l'inventaire du 04/12 a affiché
+   les montants QUOTIDIENS de liquidations BTCUSDT de toute la période DS1 (période 2 comprise) :
+   aucune règle n'a été choisie dessus, c'est noté pour la relecture.
+2. **Où vit le code** — « dans BETA et DS1 pour le moment ». ARIT2.0 n'est pas touché.
+3. **DS1** — « je te donne l'accord de t'en occuper » : exception écrite dans
+   `ARIT2.0/DECISIONS.md` § DS1. Collecte déployée le 04/12 (DS1 `41ffb5d`, VERDICT OK).
+4. **Compteur** — « 12 essais ok parfait » : 3 entrées × 2 horizons × 2 définitions de
+   stabilisation de l'OI × 1 fraction de sweep, famille trading actif, un seul lot, PBO (S10).
+5. **Frais** — barème Binance USDⓈ-M VIP 0 (maker 0,02 %, taker 0,05 %) accepté : « c'est une
+   simulation d'une première tentative ». Jonas pense qu'elle « va être infirmée car très peu
+   détaillée », et veut la voir **avec les autres tests de BETA**, toutes les données du test
+   visibles en détail (onglet du dashboard).
+
+**Ouvert** : (1) confirmer la lecture du point 1 ; (2) relire le préenregistrement quand il sera
+gelé (il sera marqué « exploration » tant qu'il ne l'a pas relu).
+
