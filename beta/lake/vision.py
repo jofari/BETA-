@@ -66,7 +66,7 @@ log = logging.getLogger("beta.lake.vision")
 
 URL_LISTE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?prefix={prefixe}&marker={marqueur}"
 URL_FICHIER = "https://data.binance.vision/{cle}"
-PREFIXE = "data/futures/um/daily/{jeu}/{symbole}/"
+PREFIXE = "data/futures/um/daily/{jeu}/{symbole}/{sous_dossier}"
 TIMEOUT_HTTP_S = 120
 ESSAIS_HTTP = 3
 TELECHARGEMENTS_SIMULTANES = 4      # ~11 Mo/s mesures le 10/10 depuis le VPS, par flux
@@ -82,6 +82,8 @@ class Jeu(NamedTuple):
     nom: str
     pas_audit_s: int        # creneau de la mesure de couverture
     colonnes: tuple[str, ...] | None   # noms a imposer quand le CSV n'a pas d'en-tete
+    sous_dossier: str = ""  # klines : un dossier par pas de temps (ex. "1m/")
+    paires: tuple[str, ...] | None = None   # None = les 6 paires ; sinon ces bases seulement
 
 
 COLONNES_AGGTRADES = ("agg_trade_id", "price", "quantity", "first_trade_id", "last_trade_id",
@@ -89,10 +91,18 @@ COLONNES_AGGTRADES = ("agg_trade_id", "price", "quantity", "first_trade_id", "la
 
 # aggTrades : creneau de 10 min. Une minute sans transaction existe sur une alt en 2020 ;
 # dix minutes sans rien sur un perpetuel, c'est un fichier tronque.
+COLONNES_KLINES = ("open_time", "open", "high", "low", "close", "volume", "close_time",
+                   "quote_volume", "count", "taker_buy_volume", "taker_buy_quote_volume",
+                   "ignore")
+
 JEUX = {
     "metrics": Jeu("metrics", 300, None),
     "bookDepth": Jeu("bookDepth", 60, None),
     "aggTrades": Jeu("aggTrades", 600, COLONNES_AGGTRADES),
+    # Prix MARK a la minute (04/12/2026, Hypothese cascade de liquidation – version 1) : les
+    # liquidations se declenchent sur le mark, pas sur le dernier prix. BTC seulement : c'est
+    # le seul actif de la mission, et le jeu entier des 6 paires serait 13 000 fichiers.
+    "markPriceKlines": Jeu("markPriceKlines", 60, COLONNES_KLINES, "1m/", ("BTC",)),
 }
 
 SCHEMA_ETAT = """
@@ -134,7 +144,7 @@ def _http(url: str) -> bytes:
 
 def lister(jeu: str, base: str) -> dict[dt.date, str]:
     """Les jours PUBLIES d'un jeu pour une paire : {jour: cle du .zip}. Pagine par 1000."""
-    prefixe = PREFIXE.format(jeu=jeu, symbole=symbole(base))
+    prefixe = PREFIXE.format(jeu=jeu, symbole=symbole(base), sous_dossier=JEUX[jeu].sous_dossier)
     motif = re.compile(r"-(\d{4}-\d{2}-\d{2})\.zip$")
     jours: dict[dt.date, str] = {}
     marqueur = ""
@@ -237,8 +247,19 @@ def _nettoyer_metrics(table: pa.Table) -> pd.DataFrame:
               .sort_values("date").drop_duplicates("date", keep="last"))
 
 
+def _nettoyer_klines(table: pa.Table) -> pd.DataFrame:
+    """Klines 1 min -> date (ouverture de la minute, UTC), ouverture/haut/bas/cloture."""
+    df = table.to_pandas()
+    if df.empty:
+        return df
+    sortie = pd.DataFrame({"date": pd.to_datetime(df["open_time"], unit="ms", utc=True),
+                           "ouverture": df["open"].astype(float), "haut": df["high"].astype(float),
+                           "bas": df["low"].astype(float), "cloture": df["close"].astype(float)})
+    return sortie.sort_values("date").drop_duplicates("date", keep="last")
+
+
 TRANSFORMATIONS = {"aggTrades": _agreger_aggtrades, "bookDepth": _pivoter_bookdepth,
-                   "metrics": _nettoyer_metrics}
+                   "metrics": _nettoyer_metrics, "markPriceKlines": _nettoyer_klines}
 
 
 class Jour(NamedTuple):
@@ -398,6 +419,8 @@ def mettre_a_jour(jeux: tuple[str, ...] = tuple(JEUX),
     problemes: list[str] = []
     for jeu in jeux:
         for paire in paires:
+            if JEUX[jeu].paires is not None and paire.base not in JEUX[jeu].paires:
+                continue
             try:
                 problemes += mettre_a_jour_serie(jeu, paire.base, limite_jours)
             except Exception as exc:               # noqa: BLE001 - reseau : tout peut lever

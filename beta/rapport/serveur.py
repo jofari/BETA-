@@ -226,6 +226,16 @@ def donnees_sentiment_detail(params: dict) -> dict:
     return sentiment.detail(params)
 
 
+def donnees_cascade(params: dict) -> dict:
+    from beta.rapport import cascade
+    return cascade.vue(params)
+
+
+def donnees_cascade_trades(params: dict) -> dict:
+    from beta.rapport import cascade
+    return cascade.trades(params)
+
+
 _ROUTES_BRUTES = {
     "/api/lake": lambda p: donnees_lake(),
     "/api/strategie": lambda p: donnees_strategie(bool(p.get("holdout"))),
@@ -244,6 +254,9 @@ _ROUTES_BRUTES = {
     # Onglet Sentiment (DS2, 28/11) : relit la base de DS2 en lecture seule, ne classe rien.
     "/api/sentiment": donnees_sentiment,
     "/api/sentiment/detail": donnees_sentiment_detail,
+    # Onglet Cascade (04/12) : relit l'Hypothese cascade de liquidation – version 1.
+    "/api/cascade": donnees_cascade,
+    "/api/cascade/trades": donnees_cascade_trades,
 }
 
 # Toutes les routes passent par `propre` : aucune ne peut renvoyer de NaN au navigateur,

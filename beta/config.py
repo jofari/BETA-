@@ -25,6 +25,9 @@ JOURNAL = DATA / "build_lake.log"
 # aggTrades agreges a la minute. Un parquet par (jeu, paire, mois) + un etat des jours.
 VISION = DATA / "vision"
 VISION_ETAT = VISION / "etat.duckdb"
+# Hypothese cascade de liquidation – version 1 (04/12/2026) : DVOL horaire de Deribit (copie
+# BETA) et artefacts de la recherche (niveaux, calibration, details par essai).
+CASCADE = DATA / "cascade_liquidation"
 
 # ARIT est LU, jamais ecrit (invariant n° 1). Surchargeable pour les tests et si le depot
 # demenage — mais jamais en dur ailleurs que dans ce fichier.

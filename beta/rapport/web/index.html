@@ -60,6 +60,9 @@
     <button class="tab" data-onglet="sentiment" role="tab">
       <span aria-hidden="true">☊</span> Sentiment
     </button>
+    <button class="tab" data-onglet="cascade" role="tab">
+      <span aria-hidden="true">⇊</span> Cascade
+    </button>
   </div>
   <p class="portee" id="portee"></p>
 </nav>
@@ -616,6 +619,13 @@
     </div>
   </section>
 
+  <!-- Cascade (04/12) : Hypothese cascade de liquidation – version 1, tout le detail ecrit par
+       le programme de mesure. Les 12 essais sont aussi dans l'onglet Candidates. -->
+  <section class="panneau" id="onglet-cascade" hidden>
+    <div class="carte" id="cascade-entete"><p class="vide">Chargement…</p></div>
+    <div id="cascade-corps"></div>
+  </section>
+
 </main>
 
 <script src="fiche.js"></script>
@@ -624,6 +634,7 @@
 <script src="forward.js"></script>
 <script src="invest.js"></script>
 <script src="sentiment.js"></script>
+<script src="cascade.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
