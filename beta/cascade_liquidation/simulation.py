@@ -202,30 +202,34 @@ def _sweep(m: Marche, i0: int, cote: str, niveau: float, tau: int) -> dict | Non
     return None
 
 
-def signaux(proba: dict[str, np.ndarray], esperance: dict | None) -> list[tuple[int, str, float]]:
-    """(minute, cote, p) des signaux : p >= seuil, esperance > 0 si elle est connue, un seul
-    signal par cote toutes les 30 min."""
+def signaux(proba: dict[str, dict[str, np.ndarray]], esperance: dict | None
+            ) -> list[tuple[int, str, float, float]]:
+    """(minute, cote, p_toucher, p_casser) des signaux. Option 2 de Jonas (05/12/2026) :
+    P(toucher) >= seuil ; P(casser | toucher) ne passe que par l'esperance
+    p_casser x gain moyen - (1 - p_casser) x perte moyenne > 0, si elle est connue.
+    Un seul signal par cote toutes les 30 min."""
     sortie = []
-    for cote, p in proba.items():
-        ok = np.isfinite(p) & (p >= P.SEUIL_PROBABILITE)
+    for cote, pr in proba.items():
+        pt, pc = pr["toucher"], pr["casser"]
+        ok = np.isfinite(pt) & np.isfinite(pc) & (pt >= P.SEUIL_PROBABILITE)
         if esperance is not None:
-            ok &= (p * esperance["gain_moyen"] - (1 - p) * esperance["perte_moyenne"]) > 0
+            ok &= (pc * esperance["gain_moyen"] - (1 - pc) * esperance["perte_moyenne"]) > 0
         dernier = -10**9
         for i in np.nonzero(ok)[0]:
             if i - dernier >= P.FENETRE_MIN:
-                sortie.append((int(i), cote, float(p[i])))
+                sortie.append((int(i), cote, float(pt[i]), float(pc[i])))
                 dernier = i
     return sorted(sortie)
 
 
-def simuler(df: pd.DataFrame, cfg: Config, proba: dict[str, np.ndarray],
+def simuler(df: pd.DataFrame, cfg: Config, proba: dict[str, dict[str, np.ndarray]],
             esperance: dict | None = None, sortie: str = "stabilisation") -> pd.DataFrame:
     """Tous les trades d'une configuration sur la grille `df` (avec niveaux et sigma_1m)."""
     m = Marche(df)
     niveaux = {c: df[f"niveau_{c}"].to_numpy(dtype=float) for c in COTES}
     trades: list[dict] = []
     pause_jusqu_a = -1
-    for i0, cote, p in signaux(proba, esperance):
+    for i0, cote, p_t, p_c in signaux(proba, esperance):
         if i0 < pause_jusqu_a or i0 + 2 >= m.n:
             continue
         # pertes d'affilee connues a i0 (dans l'ordre des sorties)
@@ -257,12 +261,12 @@ def simuler(df: pd.DataFrame, cfg: Config, proba: dict[str, np.ndarray],
         jconf = confirmation(m.mark_b, m.mark_h, m.oi, tau, cote, niveau) if tau >= 0 else -1
         t = _cascade(m, cfg, i0, cote, niveau, stop_frac, tau, jconf, sortie)
         if t is not None:
-            t["p_signal"] = p
+            t["p_toucher"], t["p_casser"] = p_t, p_c
             trades.append(t)
         if tau >= 0 and jconf < 0:
             s = _sweep(m, i0, cote, niveau, tau)
             if s is not None:
-                s["p_signal"] = p
+                s["p_toucher"], s["p_casser"] = p_t, p_c
                 trades.append(s)
     if not trades:
         return pd.DataFrame()

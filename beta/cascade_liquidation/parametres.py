@@ -43,7 +43,9 @@ RV_RECENTE_MIN = 60                  # volatilite realisee de la derniere heure 
 # ---------------------------------------------------------------------------- probabilites
 HORIZONS_MIN = (5, 15)               # mission : 15 minutes ET 5 minutes, testes separement
 PAS_ECHANTILLON_MIN = 5              # ajustement et calibration : une minute sur cinq
-SEUIL_PROBABILITE = 0.70             # mission : 70 % pour commencer
+SEUIL_PROBABILITE = 0.70             # mission : 70 % pour commencer (« estimation grossiere »,
+                                     #   Jonas 05/12) ; option 2 du 05/12 : seuil sur
+                                     #   P(toucher) seul, P(casser) par l'esperance
 N_MIN_ESPERANCE = 10                 # moins de 10 trades cascade en 2023 : filtre d'esperance
                                      #   non applique (reserve ecrite au rapport)
 BINS_CALIBRATION = 10

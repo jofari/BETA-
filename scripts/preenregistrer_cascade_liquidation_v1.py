@@ -45,8 +45,8 @@ def main() -> int:
     }
     entree = experiences.preenregistrer(
         mesure.ID_EXPERIENCE,
-        "BTCUSDT perpetuel : pres d'un niveau de liquidation reconstruit, si P(toucher puis "
-        "cascade) >= 70 % et l'esperance estimee > 0, une position dans le sens de la cascade, "
+        "BTCUSDT perpetuel : pres d'un niveau de liquidation reconstruit, si P(toucher) >= 70 % "
+        "et l'esperance estimee avec P(casser | toucher) > 0 (option 2 de Jonas, 05/12), une position dans le sens de la cascade, "
         "avec bascule en sweep si la cascade ne part pas dans les 30 min, a un R moyen net "
         "strictement positif en 2024 (modeles ajustes sur 2023, geles), frais VIP 0, slippage "
         "et funding deduits.",
@@ -60,10 +60,12 @@ def main() -> int:
             "Voir CASCADE_LIQUIDATION_V1/PREENREGISTREMENT.md, section « Ce qui etait deja "
             "connu » : montants quotidiens des liquidations DS1 affiches a l'inventaire (periode "
             "2 comprise) ; essai de fonctionnement sur l'amorcage 01/10-31/12/2022 seulement "
-            "(2 minutes avec P >= 70 % en trois mois, n attendu tres petit) ; couverture des "
+            "(2 minutes avec le produit >= 70 % en trois mois ; option 2 de Jonas le 05/12 apres ce "
+            "COMPTE, aucun R lu : 6 signaux a 5 min, 14 a 15 min, n attendu petit) ; couverture des "
             "series 2023-2024 verifiee, aucun rendement lu."),
         decide_par="Jonas, 2026-12-04 : mission, hold-out periode 2, code BETA et DS1, "
-                   "exception DS1, 12 essais, frais VIP 0",
+                   "exception DS1, 12 essais, frais VIP 0 ; 2026-12-05 : option 2 (seuil de 70 % "
+                   "sur P(toucher), P(casser) par l'esperance ; 70 % = estimation grossiere)",
         texte_fige=str(TEXTE.relative_to(RACINE)),
         empreinte_texte=empreinte_texte,
         empreinte_code=mesure.empreinte_code(),
@@ -71,7 +73,7 @@ def main() -> int:
                 "ajustement": [P.AJUSTEMENT_DEBUT, P.AJUSTEMENT_FIN],
                 "mesure": [P.MESURE_DEBUT, P.MESURE_FIN],
                 "holdout_ds1_periode_2": ["2026-11-20", "2026-12-04"],
-                "candidates": lot, "mesure_pas_avant": "2026-12-05"},
+                "candidates": lot, "mesure_pas_avant": "2026-12-06"},
     )
     print(f"{entree['id']} preenregistree — N au preenregistrement : {entree['n_essais_cumules']}")
     print(f"empreinte du texte : {empreinte_texte}  empreinte du code : {mesure.empreinte_code()}")

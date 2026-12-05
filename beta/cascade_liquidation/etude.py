@@ -70,15 +70,14 @@ def ajuster_modeles(ech: pd.DataFrame) -> dict:
 
 
 def probas_minute(df: pd.DataFrame, modeles: dict, horizon: int) -> dict:
-    """P combinee (et ses deux facteurs) a chaque minute, par cote."""
+    """P(toucher) et P(casser | toucher) a chaque minute, par cote (NaN si une variable manque)."""
     sortie = {}
     for cote in probabilites.COTES:
         v = probabilites.variables(df, cote, horizon)
         pt = probabilites.predire(modeles["toucher"], v)
         pc = probabilites.predire(modeles["casser"], v)
         ok = v[list(probabilites.VARIABLES_TOUCHER + probabilites.VARIABLES_CASSER)].notna().all(axis=1)
-        p = np.where(ok, pt * pc, np.nan)
-        sortie[cote] = p
+        sortie[cote] = {"toucher": np.where(ok, pt, np.nan), "casser": np.where(ok, pc, np.nan)}
     return sortie
 
 

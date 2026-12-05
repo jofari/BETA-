@@ -44,7 +44,7 @@ Tout ce qui attend une réponse, en une table. Le détail des sections closes es
 | **MOMENTUM30_BTC** | Relire le préenregistrement et qualifier (recherche ou exploration), puis décider de la suite (paper, ouverture unique du hold-out 2025+) | 10/11 | § ci-dessous |
 | **MOMENTUM30_BTC_GARDE** | Mesurée le 19/11 à la demande de Jonas (« entre-la dans BETA en candidate invest ») : momentum 30 j sur le BTC + garde de baisse de 20 %. **Verdict du programme : INFIRMÉE** (conditions d et e fausses : MDD −55,2 % contre −47,4 % sans garde, Sharpe 1,02 contre 1,16). Exploration (période déjà vue). Attend : relecture ; avis de Claude = ne plus empiler de variantes sur 2019-2024, décider de la suite de MOMENTUM30_BTC | 19/11 | `rapports/MOMENTUM30_BTC_GARDE/` |
 | **Fiche de robustesse** | Brancher la fiche informative du 15/11 dans le rapport d'expérience du programme, ou la garder à part ? | 15/11 | § 15/11 ci-dessous |
-| **Cascade de liquidation – version 1** | Lecture de « hold-out sur la période 2 » (interprétation de Claude, à confirmer) ; ensuite, relecture du préenregistrement avant mesure | 04/12 | § Cascade de liquidation ci-dessous |
+| **Cascade de liquidation – version 1** | Lecture de « hold-out sur la période 2 » (interprétation de Claude, à confirmer) ; relecture du préenregistrement (gelé le 05/12, option 2) | 04/12 | § Cascade de liquidation ci-dessous |
 
 ## B-a / B-b / B-c — ce que les mesures d'ARIT du 05-06/09 mettent sur la table
 
@@ -195,6 +195,16 @@ cinq questions, le 04/12, mot pour mot entre guillemets :
    détaillée », et veut la voir **avec les autres tests de BETA**, toutes les données du test
    visibles en détail (onglet du dashboard).
 
-**Ouvert** : (1) confirmer la lecture du point 1 ; (2) relire le préenregistrement quand il sera
-gelé (il sera marqué « exploration » tant qu'il ne l'a pas relu).
+**05/12/2026 — seuil de 70 %, décision de Jonas.** L'essai de fonctionnement sur l'amorçage
+(fin 2022) donnait 2 minutes en trois mois avec P(toucher) × P(casser) ≥ 70 %. Question posée :
+seuil sur le produit (option 1, lettre de la mission) ou sur P(toucher) seul, P(casser) passant par
+l'espérance (option 2, proposition de Claude). Jonas, mot pour mot : « optiont 2 les 70 pourcent et
+une eshitamationt grossiere 2 go 3 go ». Appliqué : signal = P(toucher) ≥ 70 % ET
+p_casser × gain moyen − (1 − p_casser) × perte moyenne > 0 ; le seuil reste 70 %, noté
+« estimation grossière » ; « 2 go 3 go » = préenregistrer puis mesurer après une nuit. Ce choix suit
+un COMPTE de minutes sur l'amorçage, aucun R lu ; recompté le 05/12 avec l'option 2 : 6 signaux à
+5 min, 14 à 15 min sur trois mois (écrit au préenregistrement).
+
+**Ouvert** : (1) confirmer la lecture du point 1 ; (2) relire le préenregistrement gelé (il est
+marqué « exploration » tant que Jonas ne l'a pas relu).
 

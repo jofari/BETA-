@@ -1,6 +1,7 @@
 # Hypothèse cascade de liquidation – version 1 — préenregistrement
 
-- **Écrit le** : 04/12/2026 (UTC), avant toute mesure sur l'année d'ajustement (2023) et sur
+- **Écrit le** : 04/12/2026 (UTC), **modifié le 05/12/2026 avant le gel** (option 2 de Jonas sur
+  le seuil de 70 %, voir « Ce qui était déjà connu »), avant toute mesure sur l'année d'ajustement (2023) et sur
   l'année de mesure (2024). Mission de Jonas du 04/12/2026 ; réponses de Jonas aux questions 1 à 5
   du même jour (`DECISIONS.md`, section « Hypothèse cascade de liquidation – version 1 »).
   Spécification : `/root/rapports/2026-12-04_cascade-liquidation-v1_specification.md`.
@@ -12,13 +13,14 @@
   écrites au registre ; le script de mesure refuse de tourner si l'une a changé.
 - **Issue attendue** : **infirmée** (Jonas : « je pense qu'elle va être infirmée car très peu
   détaillée »), ou indécidable faute de trades (voir « Ce qui était déjà connu »).
-- **Mesure** : pas avant le 05/12/2026 (une nuit entre le gel et le lancement).
+- **Mesure** : pas avant le 06/12/2026 (une nuit entre le gel et le lancement).
 
 ## Hypothèse
 
 Sur le perpétuel BTCUSDT de Binance, quand le mark price est proche d'un niveau de liquidation
 reconstruit (cluster), que la probabilité estimée qu'il touche le niveau dans l'horizon (5 ou
-15 minutes) PUIS que la cascade parte dépasse 70 %, et que l'espérance estimée est positive,
+15 minutes) atteint 70 %, et que l'espérance estimée avec la probabilité que la cascade parte
+est positive,
 une position dans le sens de la cascade, avec bascule en sweep (retour à la moyenne) si la
 cascade ne part pas dans les 30 minutes, a une espérance strictement positive en R après frais
 VIP 0, slippage et funding, en 2024, modèles ajustés sur 2023 et gelés.
@@ -64,10 +66,12 @@ Le détail de chaque convention est dans les docstrings de `simulation.py`, `pro
    correction logistique (logit de la base, z, écart volatilité réalisée prévue − DVOL, log du
    rapport vol de la dernière heure / σ). **P(casser | toucher)** = logistique sur variation d'OI
    sur 1 h, taille du cluster / OI en USD, funding signé, part de la profondeur du côté traversé.
-   P combinée = produit. Ajustées sur une minute sur cinq de 2023.
+   Ajustées sur une minute sur cinq de 2023. Le produit des deux (P combinée) n'est plus une règle
+   (option 2, 05/12) : il reste affiché dans la calibration.
 3. **Cascade** : après le premier contact du mark avec le niveau, dans les 30 minutes, le mark
    dépasse le niveau de 0,25 % ET l'OI connu a baissé d'au moins 0,5 % depuis le contact.
-4. **Signal** : P combinée ≥ 70 % ET p × gain moyen − (1 − p) × perte moyenne > 0 (gain et perte
+4. **Signal** (option 2 de Jonas, 05/12/2026) : P(toucher) ≥ 70 % ET p × gain moyen − (1 − p) ×
+   perte moyenne > 0, avec p = P(casser | toucher) (gain et perte
    moyens des trades cascade de l'essai en 2023 ; moins de 10 trades cascade en 2023 → filtre non
    appliqué, réserve écrite au rapport). Un signal par côté toutes les 30 minutes.
 5. **Entrées** : A = limite au dernier prix, 5 minutes, remplie seulement si le prix la traverse,
@@ -128,6 +132,15 @@ cluster, contre la part attendue au hasard) ; avertissement si n est petit.
   en trois mois ; un trade par essai dont le R n'a pas été regardé. Conséquence attendue :
   **très peu de trades en 2024, n probablement trop petit** (indécidable). Le seuil de 70 % n'a pas
   été touché : c'est celui de la mission, et le changer après avoir vu ce compte serait un réglage.
+- **Option 2 (05/12/2026)** : après l'essai ci-dessus, Claude a demandé à Jonas où porte le
+  seuil de 70 %. Jonas (05/12) : « option 2 », et « les 70 pourcent [sont] une estimation
+  grossière ». Le seuil reste 70 % ; il porte sur P(toucher) seul, P(casser | toucher) ne décide
+  que par l'espérance. **Ce choix suit un COMPTE de minutes sur l'amorçage, aucun R n'a été
+  regardé.** Recompté le 05/12 sur la même période d'amorçage, modèles ajustés sur elle,
+  profondeur fixe, avant filtre d'espérance : horizon 5 min, 10 minutes (bas) et 4 (haut) avec
+  P(toucher) ≥ 70 %, **6 signaux** ; horizon 15 min, 25 et 18 minutes, **14 signaux** (contre
+  0 et 2 minutes avec le produit dans chaque cas). Conséquence attendue : n reste petit en 2024,
+  plusieurs essais probablement sous 30 trades (indécidables).
 - Aucune donnée de 2023 ou 2024 n'a été lue pour autre chose que vérifier la couverture des
   séries (dates, jours manquants du mark price).
 - Tests du module (14) sur données synthétiques ; essai de plomberie de la batterie sur des trades

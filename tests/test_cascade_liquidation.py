@@ -143,7 +143,8 @@ def _deplacer(df, i, prix):
 def _proba(df, i):
     p = np.zeros(len(df))
     p[i] = 0.9
-    return {"bas": p, "haut": np.full(len(df), np.nan)}
+    return {"bas": {"toucher": p, "casser": np.full(len(df), 0.5)},
+            "haut": {"toucher": np.full(len(df), np.nan), "casser": np.full(len(df), np.nan)}}
 
 
 def test_entree_c_cascade_puis_sortie_a_la_stabilisation():
@@ -199,7 +200,10 @@ def test_pause_apres_cinq_pertes():
         _deplacer(df, i + 2, 50_000 + 600 * (k + 1))
         _deplacer(df, i + 3, 50_000 + 600 * (k + 1))
         df.loc[i + 4:, "niveau_bas"] = df.loc[i + 4, "c"] * 0.995
-    t = simulation.simuler(df, simulation.Config("A", 15, 1), {"bas": p, "haut": np.full(len(df), np.nan)})
+    nan = np.full(len(df), np.nan)
+    t = simulation.simuler(df, simulation.Config("A", 15, 1),
+                           {"bas": {"toucher": p, "casser": np.full(len(df), 0.5)},
+                            "haut": {"toucher": nan, "casser": nan}})
     assert len(t) == P.PAUSE_PERTES               # le 6e et le 7e tombent dans la pause de 24 h
 
 
@@ -209,3 +213,16 @@ def test_exposition_maximale():
                       "notionnel": [100_000.0, 50_000.0]})
     e = simulation.exposition_max(t)
     assert e["positions_simultanees_max"] == 2 and e["exposition_max_x_capital"] == pytest.approx(1.5)
+
+
+def test_option_2_seuil_sur_toucher_et_casser_par_l_esperance():
+    """Jonas 05/12 : P(toucher) >= 70 % ; P(casser) ne decide que par l'esperance."""
+    n = 100
+    pt = np.full(n, 0.5); pt[10] = 0.75; pt[50] = 0.75; pt[80] = 0.69
+    pc = np.full(n, 0.2); pc[50] = 0.6; pc[80] = 0.9
+    pr = {"bas": {"toucher": pt, "casser": pc}}
+    # sans esperance connue : le seuil sur P(toucher) seul (le produit 0,75 x 0,2 ne compte pas)
+    assert [s[0] for s in simulation.signaux(pr, None)] == [10, 50]
+    # esperance : 0,2 x 1 - 0,8 x 1 < 0 en 10 ; 0,6 x 1 - 0,4 x 1 > 0 en 50 ; 80 sous le seuil
+    esp = {"gain_moyen": 1.0, "perte_moyenne": 1.0, "n": 10}
+    assert simulation.signaux(pr, esp) == [(50, "bas", 0.75, 0.6)]
