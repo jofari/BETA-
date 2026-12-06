@@ -138,3 +138,15 @@
 {"run_id": "4b650c8870ab", "experience": "MOMENTUM30_BTC", "candidate": "momentum30_btc:L30", "empreinte": "7ef4d7985b440c5a", "issue": "confirmee", "date": "2026-11-10T19:49:30.643405+00:00"}
 {"run_id": "8dc5d22facd5", "experience": "MOMENTUM30_BTC_GARDE", "candidate": "momentum30_btc_garde:L30:G20", "empreinte": "caab1564b90490bb", "issue": "essai journalise avant calcul", "date": "2026-11-19T15:15:22.459018+00:00"}
 {"run_id": "8dc5d22facd5", "experience": "MOMENTUM30_BTC_GARDE", "candidate": "momentum30_btc_garde:L30:G20", "empreinte": "caab1564b90490bb", "issue": "infirmee", "date": "2026-11-19T15:15:25.353422+00:00"}
+{"run_id": "f2e2b47be6a1", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_A_h5_stab1", "empreinte": "28783867e8fb", "issue": "indecidable", "date": "2026-12-06T00:04:40.088553+00:00"}
+{"run_id": "e75e14e02ac1", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_A_h5_stab2", "empreinte": "9527886bd6a7", "issue": "indecidable", "date": "2026-12-06T00:04:40.828994+00:00"}
+{"run_id": "d99d6749911d", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_A_h15_stab1", "empreinte": "014dc8b30357", "issue": "infirmee", "date": "2026-12-06T00:04:41.878552+00:00"}
+{"run_id": "65fa1d306d76", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_A_h15_stab2", "empreinte": "2c6ba47f0d19", "issue": "infirmee", "date": "2026-12-06T00:04:42.963836+00:00"}
+{"run_id": "39547c8942fd", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_B_h5_stab1", "empreinte": "5ee8ab32720f", "issue": "indecidable", "date": "2026-12-06T00:04:43.751456+00:00"}
+{"run_id": "72adac866a3e", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_B_h5_stab2", "empreinte": "b975778b7279", "issue": "indecidable", "date": "2026-12-06T00:04:44.740827+00:00"}
+{"run_id": "d39e2e7e43b0", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_B_h15_stab1", "empreinte": "70576c149e2a", "issue": "infirmee", "date": "2026-12-06T00:04:45.656358+00:00"}
+{"run_id": "f667cc5affb8", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_B_h15_stab2", "empreinte": "006b60608796", "issue": "infirmee", "date": "2026-12-06T00:04:46.564434+00:00"}
+{"run_id": "bc9129e06f05", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_C_h5_stab1", "empreinte": "ba78f28816b6", "issue": "indecidable", "date": "2026-12-06T00:04:47.349058+00:00"}
+{"run_id": "da74a5f1d030", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_C_h5_stab2", "empreinte": "46a5712ea93b", "issue": "indecidable", "date": "2026-12-06T00:04:48.226141+00:00"}
+{"run_id": "9bbb248c79e5", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_C_h15_stab1", "empreinte": "ab94356a2ae2", "issue": "indecidable", "date": "2026-12-06T00:04:48.888499+00:00"}
+{"run_id": "34308eba1cbe", "experience": "CASCADE_LIQUIDATION_V1", "candidate": "cascade_v1_entree_C_h15_stab2", "empreinte": "26ec2dd5c1d7", "issue": "indecidable", "date": "2026-12-06T00:04:49.967623+00:00"}

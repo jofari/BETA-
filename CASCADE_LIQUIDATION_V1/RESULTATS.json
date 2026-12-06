@@ -1,0 +1,2048 @@
+{
+ "experience": "CASCADE_LIQUIDATION_V1",
+ "verdict": "indecidable",
+ "mesure_le": "2026-12-06T00:04:50.048731+00:00",
+ "donnees": {
+  "har_coefficients": [
+   0.0006950187886452596,
+   0.4217229801440718,
+   0.12615275073438603,
+   0.08452692870344986
+  ],
+  "minutes": 1185120,
+  "minutes_sans_prix": 34,
+  "minutes_sans_mark": 2,
+  "minutes_sans_oi": 0,
+  "minutes_sans_profondeur": 132486,
+  "minutes_sans_dvol": 0,
+  "pas_oi": 236895
+ },
+ "essais": {
+  "cascade_v1_entree_A_h5_stab1": {
+   "titre": "Test entree avant niveau - horizon 5 minutes - sortie stabilisation OI definition 1",
+   "run": "f2e2b47be6a1",
+   "issue": "indecidable",
+   "n": 15,
+   "r_moyen": -0.31248660219803287,
+   "r_total": -4.687299032970493,
+   "mde_r": 0.9172331835501496,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "15 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.3125 R) sous le MDE (0.9172 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.969, l=20: p=0.996, l=50: p=0.999",
+    "Sharpe -0.277 contre 0.687 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -104.3 pts, ecart de Sharpe -3.51",
+    "correlee a 0.97 avec cascade_v1_entree_A_h5_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "15 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_A_h5_stab2": {
+   "titre": "Test entree avant niveau - horizon 5 minutes - sortie stabilisation OI definition 2",
+   "run": "e75e14e02ac1",
+   "issue": "indecidable",
+   "n": 16,
+   "r_moyen": -0.3087350370441758,
+   "r_total": -4.939760592706813,
+   "mde_r": 0.8785665021066204,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "16 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.3087 R) sous le MDE (0.8786 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.961, l=20: p=0.992, l=50: p=0.997",
+    "Sharpe -0.276 contre 0.664 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -104.7 pts, ecart de Sharpe -3.64",
+    "correlee a 0.97 avec cascade_v1_entree_A_h5_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "16 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_A_h15_stab1": {
+   "titre": "Test entree avant niveau - horizon 15 minutes - sortie stabilisation OI definition 1",
+   "run": "d99d6749911d",
+   "issue": "infirmee",
+   "n": 44,
+   "r_moyen": -0.3717723449600379,
+   "r_total": -16.357983178241668,
+   "mde_r": 0.4554596888864972,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": false,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S6_walk_forward",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique"
+   ],
+   "reserves": [
+    "effet observe (-0.3718 R) sous le MDE (0.4555 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.997, l=20: p=1.000, l=50: p=1.000",
+    "Sharpe -0.387 contre 0.392 attendu du maximum de 112 essais",
+    "100 % des chronologies simulees ont un drawdown au moins aussi severe que l'observe : la chronologie reelle a ete chanceuse, le drawdown publie sous-estime le risque",
+    "R moyen in-sample -0.4755 <= 0 : efficacite OOS/IS sans objet, S6 echoue",
+    "93% des chemins CPCV finissent en perte",
+    "ne bat pas le hold : ecart de rendement -128.0 pts, ecart de Sharpe -4.78",
+    "correlee a 0.94 avec cascade_v1_entree_A_h15_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "44 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_A_h15_stab2": {
+   "titre": "Test entree avant niveau - horizon 15 minutes - sortie stabilisation OI definition 2",
+   "run": "65fa1d306d76",
+   "issue": "infirmee",
+   "n": 40,
+   "r_moyen": -0.3776761223120265,
+   "r_total": -15.107044892481062,
+   "mde_r": 0.4839898116098218,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": false,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S6_walk_forward",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique"
+   ],
+   "reserves": [
+    "effet observe (-0.3777 R) sous le MDE (0.4840 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.996, l=20: p=1.000, l=50: p=1.000",
+    "Sharpe -0.388 contre 0.412 attendu du maximum de 112 essais",
+    "100 % des chronologies simulees ont un drawdown au moins aussi severe que l'observe : la chronologie reelle a ete chanceuse, le drawdown publie sous-estime le risque",
+    "R moyen in-sample -0.4798 <= 0 : efficacite OOS/IS sans objet, S6 echoue",
+    "93% des chemins CPCV finissent en perte",
+    "ne bat pas le hold : ecart de rendement -125.5 pts, ecart de Sharpe -4.63",
+    "correlee a 0.94 avec cascade_v1_entree_A_h15_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "40 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_B_h5_stab1": {
+   "titre": "Test entree a la cassure - horizon 5 minutes - sortie stabilisation OI definition 1",
+   "run": "39547c8942fd",
+   "issue": "indecidable",
+   "n": 13,
+   "r_moyen": -0.09301783785271509,
+   "r_total": -1.209231892085296,
+   "mde_r": 1.06326186564139,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "13 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.0930 R) sous le MDE (1.0633 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.699, l=20: p=0.856, l=50: p=0.944",
+    "Sharpe -0.076 contre 0.742 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -97.0 pts, ecart de Sharpe -1.69",
+    "correlee a 0.97 avec cascade_v1_entree_B_h5_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "13 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_B_h5_stab2": {
+   "titre": "Test entree a la cassure - horizon 5 minutes - sortie stabilisation OI definition 2",
+   "run": "72adac866a3e",
+   "issue": "indecidable",
+   "n": 16,
+   "r_moyen": -0.21982363040706482,
+   "r_total": -3.517178086513037,
+   "mde_r": 0.8621523357709834,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "16 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.2198 R) sous le MDE (0.8622 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.862, l=20: p=0.937, l=50: p=0.983",
+    "Sharpe -0.201 contre 0.664 attendu du maximum de 112 essais",
+    "100 % des chronologies simulees ont un drawdown au moins aussi severe que l'observe : la chronologie reelle a ete chanceuse, le drawdown publie sous-estime le risque",
+    "ne bat pas le hold : ecart de rendement -101.8 pts, ecart de Sharpe -2.48",
+    "correlee a 0.97 avec cascade_v1_entree_B_h5_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "16 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_B_h15_stab1": {
+   "titre": "Test entree a la cassure - horizon 15 minutes - sortie stabilisation OI definition 1",
+   "run": "d39e2e7e43b0",
+   "issue": "infirmee",
+   "n": 30,
+   "r_moyen": -0.25033614476463417,
+   "r_total": -7.510084342939026,
+   "mde_r": 0.6272856535586414,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": false,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S6_walk_forward",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique"
+   ],
+   "reserves": [
+    "effet observe (-0.2503 R) sous le MDE (0.6273 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.932, l=20: p=0.985, l=50: p=0.994",
+    "Sharpe -0.229 contre 0.477 attendu du maximum de 112 essais",
+    "93 % des chronologies simulees ont un drawdown au moins aussi severe que l'observe : la chronologie reelle a ete chanceuse, le drawdown publie sous-estime le risque",
+    "R moyen in-sample -0.2558 <= 0 : efficacite OOS/IS sans objet, S6 echoue",
+    "87% des chemins CPCV finissent en perte",
+    "ne bat pas le hold : ecart de rendement -109.9 pts, ecart de Sharpe -3.24",
+    "correlee a 0.98 avec cascade_v1_entree_B_h15_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "30 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_B_h15_stab2": {
+   "titre": "Test entree a la cassure - horizon 15 minutes - sortie stabilisation OI definition 2",
+   "run": "f667cc5affb8",
+   "issue": "infirmee",
+   "n": 32,
+   "r_moyen": -0.31449637807174613,
+   "r_total": -10.063884098295876,
+   "mde_r": 0.5777239160255335,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": false,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S6_walk_forward",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique"
+   ],
+   "reserves": [
+    "effet observe (-0.3145 R) sous le MDE (0.5777 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.979, l=20: p=0.996, l=50: p=0.998",
+    "Sharpe -0.303 contre 0.462 attendu du maximum de 112 essais",
+    "R moyen in-sample -0.3248 <= 0 : efficacite OOS/IS sans objet, S6 echoue",
+    "93% des chemins CPCV finissent en perte",
+    "ne bat pas le hold : ecart de rendement -115.1 pts, ecart de Sharpe -3.95",
+    "correlee a 0.98 avec cascade_v1_entree_B_h15_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "32 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_C_h5_stab1": {
+   "titre": "Test entree pendant la cascade - horizon 5 minutes - sortie stabilisation OI definition 1",
+   "run": "bc9129e06f05",
+   "issue": "indecidable",
+   "n": 17,
+   "r_moyen": -0.040534189366386475,
+   "r_total": -0.68908121922857,
+   "mde_r": 0.9015694177330309,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "17 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.0405 R) sous le MDE (0.9016 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.592, l=20: p=0.784, l=50: p=0.905",
+    "Sharpe -0.034 contre 0.643 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -96.0 pts, ecart de Sharpe -1.52",
+    "correlee a 0.99 avec cascade_v1_entree_C_h5_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "17 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_C_h5_stab2": {
+   "titre": "Test entree pendant la cascade - horizon 5 minutes - sortie stabilisation OI definition 2",
+   "run": "da74a5f1d030",
+   "issue": "indecidable",
+   "n": 17,
+   "r_moyen": -0.0939501206535183,
+   "r_total": -1.597152051109811,
+   "mde_r": 0.8766116643274633,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "17 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.0940 R) sous le MDE (0.8766 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.688, l=20: p=0.854, l=50: p=0.938",
+    "Sharpe -0.082 contre 0.643 attendu du maximum de 112 essais",
+    "91 % des chronologies simulees ont un drawdown au moins aussi severe que l'observe : la chronologie reelle a ete chanceuse, le drawdown publie sous-estime le risque",
+    "ne bat pas le hold : ecart de rendement -97.8 pts, ecart de Sharpe -1.81",
+    "correlee a 0.99 avec cascade_v1_entree_C_h5_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "17 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_C_h15_stab1": {
+   "titre": "Test entree pendant la cascade - horizon 15 minutes - sortie stabilisation OI definition 1",
+   "run": "9bbb248c79e5",
+   "issue": "indecidable",
+   "n": 11,
+   "r_moyen": 0.10955951281185326,
+   "r_total": 1.205154640930386,
+   "mde_r": 0.9863412365639563,
+   "critere_de_jonas": {
+    "esperance_positive": true,
+    "resultat_net_positif": true
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "11 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (+0.1096 R) sous le MDE (0.9863 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.314, l=20: p=0.120, l=50: p=0.054",
+    "Sharpe 0.107 contre 0.813 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -92.1 pts, ecart de Sharpe -0.85",
+    "correlee a 0.92 avec cascade_v1_entree_C_h15_stab2 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "11 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  },
+  "cascade_v1_entree_C_h15_stab2": {
+   "titre": "Test entree pendant la cascade - horizon 15 minutes - sortie stabilisation OI definition 2",
+   "run": "34308eba1cbe",
+   "issue": "indecidable",
+   "n": 13,
+   "r_moyen": -0.06705732162011793,
+   "r_total": -0.8717451810615331,
+   "mde_r": 0.8748546519551873,
+   "critere_de_jonas": {
+    "esperance_positive": false,
+    "resultat_net_positif": false
+   },
+   "n_trop_petit": true,
+   "portes_echouees": [
+    "S1_benjamini_hochberg",
+    "S2_sharpe_degonfle",
+    "S3_bootstrap",
+    "S4_monte_carlo",
+    "S7_reality_check",
+    "S8_buy_and_hold",
+    "S9_diversification"
+   ],
+   "portes_non_executees": [
+    "S10_pbo",
+    "S5_synthetique",
+    "S6_walk_forward"
+   ],
+   "reserves": [
+    "13 trades : sous 30, aucune porte n'est informative — le resultat est indecidable par construction",
+    "effet observe (-0.0671 R) sous le MDE (0.8749 R) : l'echantillon ne permet pas de le distinguer de zero",
+    "bootstrap instable ou non significatif — l=5: p=0.633, l=20: p=0.816, l=50: p=0.930",
+    "Sharpe -0.073 contre 0.742 attendu du maximum de 112 essais",
+    "ne bat pas le hold : ecart de rendement -96.3 pts, ecart de Sharpe -1.57",
+    "correlee a 0.92 avec cascade_v1_entree_C_h15_stab1 : n'apporte pas de diversification",
+    "S10 non executee : PBO incalculable : ecart-type nul ou non fini sur une moitie : Sharpe indefini",
+    "S5 non executable : aucun generateur de BETA ne simule ensemble prix, mark, OI et carnet — declare au preenregistrement",
+    "13 trades, AUCUNE elimination des chevauchements (mission : aucune limite de positions)"
+   ]
+  }
+ },
+ "etude": {
+  "horizons": {
+   "5": {
+    "modeles": {
+     "toucher": {
+      "variables": [
+       "logit_base",
+       "z",
+       "ecart_vi",
+       "log_ratio_rv1h"
+      ],
+      "moyennes": [
+       -13.427705363902598,
+       10.250798753980668,
+       11.391705626339304,
+       -0.772213381396608
+      ],
+      "ecarts": [
+       1.6976221205278088,
+       3.582801956979555,
+       8.105222494091446,
+       0.5776898748807373
+      ],
+      "coefficients": [
+       -11.669307817996767,
+       0.15872580512749862,
+       -3.3749405155201733,
+       -0.09838587452941464,
+       0.8292501535293562
+      ],
+      "n": 111990,
+      "positifs": 327
+     },
+     "casser": {
+      "variables": [
+       "d_oi_1h",
+       "taille_rel",
+       "funding_signe",
+       "appui"
+      ],
+      "moyennes": [
+       0.0014266179017524124,
+       0.005355520634022356,
+       -1.541018348623853e-05,
+       0.6019959271295866
+      ],
+      "ecarts": [
+       0.018754917527929293,
+       0.001945492855799807,
+       9.72335356383123e-05,
+       0.06853255333254248
+      ],
+      "coefficients": [
+       -0.16989760834165693,
+       -0.18351377720403297,
+       -0.04738048162987167,
+       0.3474370754805416,
+       -0.29926694228006934
+      ],
+      "n": 327,
+      "positifs": 150
+     },
+     "lignes_ecartees_toucher": 0,
+     "lignes_ecartees_casser": 0
+    },
+    "calibration_mesure": {
+     "toucher_base_reflexion": {
+      "brier": 0.003869207106765052,
+      "brier_climatologie": 0.004665431245673755,
+      "n": 96642,
+      "taux_base": 0.004687402992487738,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 95663,
+        "p_annoncee": 0.0008053656435634094,
+        "frequence_observee": 0.002247472899658175
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 458,
+        "p_annoncee": 0.1407656937829674,
+        "frequence_observee": 0.14410480349344978
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 210,
+        "p_annoncee": 0.24674758400930652,
+        "frequence_observee": 0.21904761904761905
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 132,
+        "p_annoncee": 0.35027748740534076,
+        "frequence_observee": 0.3409090909090909
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 109,
+        "p_annoncee": 0.44969137130281,
+        "frequence_observee": 0.43119266055045874
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 57,
+        "p_annoncee": 0.5404644689301532,
+        "frequence_observee": 0.5263157894736842
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 10,
+        "p_annoncee": 0.6127510653592985,
+        "frequence_observee": 0.4
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 2,
+        "p_annoncee": 0.7034588532526975,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 1,
+        "p_annoncee": 0.807337191245731,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     },
+     "toucher_corrigee": {
+      "brier": 0.0037732471431750104,
+      "brier_climatologie": 0.004665431245673755,
+      "n": 96642,
+      "taux_base": 0.004687402992487738,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 94789,
+        "p_annoncee": 0.0023574338151119215,
+        "frequence_observee": 0.001255419932692612
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 1029,
+        "p_annoncee": 0.1426225278494122,
+        "frequence_observee": 0.09718172983479106
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 397,
+        "p_annoncee": 0.24316674392824741,
+        "frequence_observee": 0.16876574307304787
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 209,
+        "p_annoncee": 0.3439481796179291,
+        "frequence_observee": 0.3014354066985646
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 123,
+        "p_annoncee": 0.4434831648464086,
+        "frequence_observee": 0.43089430894308944
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 71,
+        "p_annoncee": 0.54034408962477,
+        "frequence_observee": 0.49295774647887325
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 16,
+        "p_annoncee": 0.6368211615005757,
+        "frequence_observee": 0.6875
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 5,
+        "p_annoncee": 0.7338514615163969,
+        "frequence_observee": 0.6
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 3,
+        "p_annoncee": 0.8195447544019537,
+        "frequence_observee": 0.6666666666666666
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     },
+     "casser_si_toucher": {
+      "brier": 0.23505623081821742,
+      "brier_climatologie": 0.18272103075401178,
+      "n": 453,
+      "taux_base": 0.24061810154525387,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 15,
+        "p_annoncee": 0.05778456989387303,
+        "frequence_observee": 0.3333333333333333
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 14,
+        "p_annoncee": 0.15252053394946122,
+        "frequence_observee": 0.35714285714285715
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 42,
+        "p_annoncee": 0.26582139329343335,
+        "frequence_observee": 0.23809523809523808
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 125,
+        "p_annoncee": 0.356826599847727,
+        "frequence_observee": 0.168
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 140,
+        "p_annoncee": 0.4462238052444105,
+        "frequence_observee": 0.22142857142857142
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 73,
+        "p_annoncee": 0.5437505839684494,
+        "frequence_observee": 0.3150684931506849
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 22,
+        "p_annoncee": 0.6474064436841779,
+        "frequence_observee": 0.2727272727272727
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 11,
+        "p_annoncee": 0.7528566404593906,
+        "frequence_observee": 0.36363636363636365
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 5,
+        "p_annoncee": 0.8481267257935761,
+        "frequence_observee": 0.4
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 6,
+        "p_annoncee": 0.9496087118116057,
+        "frequence_observee": 0.3333333333333333
+       }
+      ]
+     },
+     "cascade_combinee": {
+      "brier": 0.001166312887714161,
+      "brier_climatologie": 0.0011266019094492452,
+      "n": 96642,
+      "taux_base": 0.0011278740092299415,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 96107,
+        "p_annoncee": 0.0018528434778091894,
+        "frequence_observee": 0.0007283548544851051
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 442,
+        "p_annoncee": 0.13556755069250168,
+        "frequence_observee": 0.06334841628959276
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 76,
+        "p_annoncee": 0.237783323234746,
+        "frequence_observee": 0.10526315789473684
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 10,
+        "p_annoncee": 0.34716180807945274,
+        "frequence_observee": 0.1
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 4,
+        "p_annoncee": 0.459192683455235,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 2,
+        "p_annoncee": 0.5134843752664775,
+        "frequence_observee": 1.0
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 1,
+        "p_annoncee": 0.7722663001687744,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     }
+    },
+    "echantillon_ajustement": {
+     "n": 111990,
+     "contacts": 327,
+     "cascades": 150
+    },
+    "echantillon_mesure": {
+     "n": 96661,
+     "contacts": 453,
+     "cascades": 109
+    }
+   },
+   "15": {
+    "modeles": {
+     "toucher": {
+      "variables": [
+       "logit_base",
+       "z",
+       "ecart_vi",
+       "log_ratio_rv1h"
+      ],
+      "moyennes": [
+       -12.131587910136487,
+       5.918301420019418,
+       11.391705626339304,
+       -0.772213381396608
+      ],
+      "ecarts": [
+       3.1711247823830506,
+       2.068531674315239,
+       8.105222494091446,
+       0.5776898748807373
+      ],
+      "coefficients": [
+       -8.929605290627128,
+       -0.06859071914779374,
+       -3.122575079846005,
+       -0.07788090064546195,
+       0.7838924940288448
+      ],
+      "n": 111990,
+      "positifs": 896
+     },
+     "casser": {
+      "variables": [
+       "d_oi_1h",
+       "taille_rel",
+       "funding_signe",
+       "appui"
+      ],
+      "moyennes": [
+       0.0013664434746475022,
+       0.005414517872334468,
+       -1.056583705357143e-05,
+       0.5906849491363975
+      ],
+      "ecarts": [
+       0.017307312131886844,
+       0.002005779414207478,
+       9.873303470516742e-05,
+       0.06983750309015223
+      ],
+      "coefficients": [
+       -0.10463241443439135,
+       -0.2152178317723246,
+       -0.11323918552471962,
+       0.31734928922214684,
+       -0.227716747409681
+      ],
+      "n": 896,
+      "positifs": 425
+     },
+     "lignes_ecartees_toucher": 0,
+     "lignes_ecartees_casser": 0
+    },
+    "calibration_mesure": {
+     "toucher_base_reflexion": {
+      "brier": 0.010353664444839629,
+      "brier_climatologie": 0.012988741565536789,
+      "n": 96642,
+      "taux_base": 0.013161979263674179,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 93140,
+        "p_annoncee": 0.0028834821692035432,
+        "frequence_observee": 0.004756280867511274
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 1530,
+        "p_annoncee": 0.14269217567928685,
+        "frequence_observee": 0.12091503267973856
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 764,
+        "p_annoncee": 0.24601194631210954,
+        "frequence_observee": 0.23167539267015708
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 499,
+        "p_annoncee": 0.3466959339186179,
+        "frequence_observee": 0.28256513026052105
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 289,
+        "p_annoncee": 0.4458099969521721,
+        "frequence_observee": 0.3494809688581315
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 191,
+        "p_annoncee": 0.5462963517581758,
+        "frequence_observee": 0.43455497382198954
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 163,
+        "p_annoncee": 0.6484616797004564,
+        "frequence_observee": 0.5950920245398773
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 63,
+        "p_annoncee": 0.7326139050751929,
+        "frequence_observee": 0.6984126984126984
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 3,
+        "p_annoncee": 0.8467097998219723,
+        "frequence_observee": 0.3333333333333333
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     },
+     "toucher_corrigee": {
+      "brier": 0.01003120672473622,
+      "brier_climatologie": 0.012988741565536789,
+      "n": 96642,
+      "taux_base": 0.013161979263674179,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 92157,
+        "p_annoncee": 0.005500147666935648,
+        "frequence_observee": 0.003190208014583808
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 2232,
+        "p_annoncee": 0.14123954282903167,
+        "frequence_observee": 0.11603942652329749
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 1070,
+        "p_annoncee": 0.24451739828269084,
+        "frequence_observee": 0.20841121495327103
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 584,
+        "p_annoncee": 0.34605768165759115,
+        "frequence_observee": 0.3407534246575342
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 292,
+        "p_annoncee": 0.4462686707438997,
+        "frequence_observee": 0.4143835616438356
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 188,
+        "p_annoncee": 0.5459278366521771,
+        "frequence_observee": 0.48404255319148937
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 93,
+        "p_annoncee": 0.647391534192727,
+        "frequence_observee": 0.7311827956989247
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 19,
+        "p_annoncee": 0.734403395670415,
+        "frequence_observee": 0.5789473684210527
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 7,
+        "p_annoncee": 0.8369924953945903,
+        "frequence_observee": 0.8571428571428571
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     },
+     "casser_si_toucher": {
+      "brier": 0.24301460944161216,
+      "brier_climatologie": 0.17342075076144137,
+      "n": 1272,
+      "taux_base": 0.22327044025157233,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 22,
+        "p_annoncee": 0.0739748031032941,
+        "frequence_observee": 0.3181818181818182
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 46,
+        "p_annoncee": 0.14842040593054975,
+        "frequence_observee": 0.30434782608695654
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 69,
+        "p_annoncee": 0.2550732938743853,
+        "frequence_observee": 0.2753623188405797
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 253,
+        "p_annoncee": 0.3586716163877748,
+        "frequence_observee": 0.18181818181818182
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 475,
+        "p_annoncee": 0.44817464010050573,
+        "frequence_observee": 0.17473684210526316
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 273,
+        "p_annoncee": 0.5440509455782933,
+        "frequence_observee": 0.26373626373626374
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 71,
+        "p_annoncee": 0.6408627165277992,
+        "frequence_observee": 0.352112676056338
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 30,
+        "p_annoncee": 0.7475702207701275,
+        "frequence_observee": 0.36666666666666664
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 21,
+        "p_annoncee": 0.8426862174675921,
+        "frequence_observee": 0.14285714285714285
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 12,
+        "p_annoncee": 0.9488880551383668,
+        "frequence_observee": 0.3333333333333333
+       }
+      ]
+     },
+     "cascade_combinee": {
+      "brier": 0.0030680985514908448,
+      "brier_climatologie": 0.0029300450593224667,
+      "n": 96642,
+      "taux_base": 0.0029386809047826,
+      "tranches": [
+       {
+        "tranche": "0.0-0.1",
+        "n": 94849,
+        "p_annoncee": 0.004430994202724484,
+        "frequence_observee": 0.0016763487227066179
+       },
+       {
+        "tranche": "0.1-0.2",
+        "n": 1436,
+        "p_annoncee": 0.13569789976655264,
+        "frequence_observee": 0.059192200557103065
+       },
+       {
+        "tranche": "0.2-0.3",
+        "n": 292,
+        "p_annoncee": 0.2385685694156496,
+        "frequence_observee": 0.10616438356164383
+       },
+       {
+        "tranche": "0.3-0.4",
+        "n": 47,
+        "p_annoncee": 0.3318344408723776,
+        "frequence_observee": 0.0851063829787234
+       },
+       {
+        "tranche": "0.4-0.5",
+        "n": 11,
+        "p_annoncee": 0.4331921166697485,
+        "frequence_observee": 0.2727272727272727
+       },
+       {
+        "tranche": "0.5-0.6",
+        "n": 3,
+        "p_annoncee": 0.5527026122403941,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.6-0.7",
+        "n": 3,
+        "p_annoncee": 0.6321429783384122,
+        "frequence_observee": 0.6666666666666666
+       },
+       {
+        "tranche": "0.7-0.8",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       },
+       {
+        "tranche": "0.8-0.9",
+        "n": 1,
+        "p_annoncee": 0.8372828920471799,
+        "frequence_observee": 0.0
+       },
+       {
+        "tranche": "0.9-1.0",
+        "n": 0,
+        "p_annoncee": null,
+        "frequence_observee": null
+       }
+      ]
+     }
+    },
+    "echantillon_ajustement": {
+     "n": 111990,
+     "contacts": 896,
+     "cascades": 425
+    },
+    "echantillon_mesure": {
+     "n": 96661,
+     "contacts": 1272,
+     "cascades": 284
+    }
+   }
+  },
+  "configurations": {
+   "cascade_v1_entree_A_h5_stab1": {
+    "titre": "Test entree avant niveau - horizon 5 minutes - sortie stabilisation OI definition 1",
+    "entree": "A",
+    "horizon": 5,
+    "stabilisation": 1,
+    "esperance_2023": {
+     "gain_moyen": 0.6332105065845298,
+     "perte_moyenne": 1.0513235004349482,
+     "n": 18
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 21,
+     "r_moyen": -0.5238921449548154,
+     "r_total": -11.001735044051124,
+     "taux_reussite": 0.2857142857142857,
+     "drawdown_max_r": -11.112260283513749,
+     "resultat_net_pct_capital": -22.003470088102247,
+     "cascade_n": 18,
+     "cascade_r_moyen": -0.4898121647617888,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stop": 11,
+      "stabilisation_oi_1": 4,
+      "cascade_refusee": 4,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 15,
+     "r_moyen": -0.31248660219803287,
+     "r_total": -4.687299032970493,
+     "taux_reussite": 0.3333333333333333,
+     "drawdown_max_r": -6.024708154484347,
+     "resultat_net_pct_capital": -9.374598065940987,
+     "cascade_n": 11,
+     "cascade_r_moyen": -0.5423317544562857,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 7,
+      "sweep_temps": 4,
+      "stabilisation_oi_1": 3,
+      "cascade_refusee": 1
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 15,
+     "r_moyen": -0.42789907838529545,
+     "r_total": -6.418486175779432,
+     "taux_reussite": 0.3333333333333333,
+     "drawdown_max_r": -6.930257217532349,
+     "resultat_net_pct_capital": -12.836972351558863,
+     "cascade_n": 11,
+     "cascade_r_moyen": -0.6997124038025528,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 7,
+      "sweep_temps": 4,
+      "sortie_temps": 3,
+      "cascade_refusee": 1
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_A_h5_stab2": {
+    "titre": "Test entree avant niveau - horizon 5 minutes - sortie stabilisation OI definition 2",
+    "entree": "A",
+    "horizon": 5,
+    "stabilisation": 2,
+    "esperance_2023": {
+     "gain_moyen": 0.7532442492824017,
+     "perte_moyenne": 1.033727427650979,
+     "n": 18
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 21,
+     "r_moyen": -0.47954189116458407,
+     "r_total": -10.070379714456266,
+     "taux_reussite": 0.2857142857142857,
+     "drawdown_max_r": -11.396232035936299,
+     "resultat_net_pct_capital": -20.14075942891253,
+     "cascade_n": 18,
+     "cascade_r_moyen": -0.43807020200651886,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stop": 11,
+      "stabilisation_oi_2": 4,
+      "cascade_refusee": 4,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 16,
+     "r_moyen": -0.3087350370441758,
+     "r_total": -4.939760592706813,
+     "taux_reussite": 0.375,
+     "drawdown_max_r": -5.958425746205659,
+     "resultat_net_pct_capital": -9.879521185413626,
+     "cascade_n": 12,
+     "cascade_r_moyen": -0.5181759048962885,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 8,
+      "sweep_temps": 4,
+      "stabilisation_oi_2": 3,
+      "cascade_refusee": 1
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 16,
+     "r_moyen": -0.3483469014907501,
+     "r_total": -5.5735504238520015,
+     "taux_reussite": 0.375,
+     "drawdown_max_r": -6.085321465604918,
+     "resultat_net_pct_capital": -11.147100847704003,
+     "cascade_n": 12,
+     "cascade_r_moyen": -0.5709917241583876,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 7,
+      "sortie_temps": 4,
+      "sweep_temps": 4,
+      "cascade_refusee": 1
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_A_h15_stab1": {
+    "titre": "Test entree avant niveau - horizon 15 minutes - sortie stabilisation OI definition 1",
+    "entree": "A",
+    "horizon": 15,
+    "stabilisation": 1,
+    "esperance_2023": {
+     "gain_moyen": 0.6133293688510325,
+     "perte_moyenne": 0.6867936115507729,
+     "n": 49
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 62,
+     "r_moyen": -0.2585525185365724,
+     "r_total": -16.03025614926749,
+     "taux_reussite": 0.2903225806451613,
+     "drawdown_max_r": -18.520074832087488,
+     "resultat_net_pct_capital": -32.06051229853498,
+     "cascade_n": 49,
+     "cascade_r_moyen": -0.2622636587665099,
+     "sweep_n": 13,
+     "sweep_r_moyen": -0.24456437459296174,
+     "raisons_sortie": {
+      "cascade_refusee": 19,
+      "stabilisation_oi_1": 17,
+      "stop": 16,
+      "sweep_temps": 9,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 44,
+     "r_moyen": -0.3717723449600379,
+     "r_total": -16.357983178241668,
+     "taux_reussite": 0.29545454545454547,
+     "drawdown_max_r": -16.357983178241668,
+     "resultat_net_pct_capital": -32.715966356483335,
+     "cascade_n": 30,
+     "cascade_r_moyen": -0.5364351123125001,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.01892355777619059,
+     "raisons_sortie": {
+      "stop": 17,
+      "sweep_temps": 14,
+      "cascade_refusee": 7,
+      "stabilisation_oi_1": 6
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 44,
+     "r_moyen": -0.4473313309767153,
+     "r_total": -19.682578562975472,
+     "taux_reussite": 0.2727272727272727,
+     "drawdown_max_r": -19.68257856297547,
+     "resultat_net_pct_capital": -39.365157125950944,
+     "cascade_n": 30,
+     "cascade_r_moyen": -0.6472549584702935,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.01892355777619059,
+     "raisons_sortie": {
+      "stop": 17,
+      "sweep_temps": 14,
+      "cascade_refusee": 7,
+      "sortie_temps": 6
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.2798923487107476,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_A_h15_stab2": {
+    "titre": "Test entree avant niveau - horizon 15 minutes - sortie stabilisation OI definition 2",
+    "entree": "A",
+    "horizon": 15,
+    "stabilisation": 2,
+    "esperance_2023": {
+     "gain_moyen": 0.6398972294057341,
+     "perte_moyenne": 0.7386368043605328,
+     "n": 49
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 62,
+     "r_moyen": -0.2125869942228311,
+     "r_total": -13.180393641815527,
+     "taux_reussite": 0.3387096774193548,
+     "drawdown_max_r": -17.369297511069504,
+     "resultat_net_pct_capital": -26.360787283631055,
+     "cascade_n": 49,
+     "cascade_r_moyen": -0.2041031994307556,
+     "sweep_n": 13,
+     "sweep_r_moyen": -0.24456437459296174,
+     "raisons_sortie": {
+      "cascade_refusee": 19,
+      "stop": 17,
+      "stabilisation_oi_2": 16,
+      "sweep_temps": 9,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 40,
+     "r_moyen": -0.3776761223120265,
+     "r_total": -15.107044892481062,
+     "taux_reussite": 0.275,
+     "drawdown_max_r": -15.107044892481062,
+     "resultat_net_pct_capital": -30.214089784962123,
+     "cascade_n": 27,
+     "cascade_r_moyen": -0.5609971135586589,
+     "sweep_n": 13,
+     "sweep_r_moyen": 0.003067474892517474,
+     "raisons_sortie": {
+      "stop": 16,
+      "sweep_temps": 13,
+      "cascade_refusee": 7,
+      "stabilisation_oi_2": 4
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 40,
+     "r_moyen": -0.43425304181159224,
+     "r_total": -17.37012167246369,
+     "taux_reussite": 0.25,
+     "drawdown_max_r": -17.370121672463686,
+     "resultat_net_pct_capital": -34.74024334492738,
+     "cascade_n": 27,
+     "cascade_r_moyen": -0.644814772076534,
+     "sweep_n": 13,
+     "sweep_r_moyen": 0.003067474892517474,
+     "raisons_sortie": {
+      "stop": 15,
+      "sweep_temps": 13,
+      "cascade_refusee": 7,
+      "sortie_temps": 5
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.2070144986904014,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_B_h5_stab1": {
+    "titre": "Test entree a la cassure - horizon 5 minutes - sortie stabilisation OI definition 1",
+    "entree": "B",
+    "horizon": 5,
+    "stabilisation": 1,
+    "esperance_2023": {
+     "gain_moyen": 0.5731322030711171,
+     "perte_moyenne": 0.9996943736848264,
+     "n": 12
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 15,
+     "r_moyen": -0.3162992734680787,
+     "r_total": -4.744489102021181,
+     "taux_reussite": 0.4,
+     "drawdown_max_r": -5.732786666582822,
+     "resultat_net_pct_capital": -9.488978204042361,
+     "cascade_n": 12,
+     "cascade_r_moyen": -0.2132810853068546,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stabilisation_oi_1": 5,
+      "stop": 5,
+      "cascade_refusee": 3,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 13,
+     "r_moyen": -0.09301783785271509,
+     "r_total": -1.209231892085296,
+     "taux_reussite": 0.46153846153846156,
+     "drawdown_max_r": -3.502806986727098,
+     "resultat_net_pct_capital": -2.418463784170592,
+     "cascade_n": 9,
+     "cascade_r_moyen": -0.2763980175704383,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 6,
+      "sweep_temps": 4,
+      "stabilisation_oi_1": 3
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 13,
+     "r_moyen": -0.2809289560139083,
+     "r_total": -3.6520764281808082,
+     "taux_reussite": 0.38461538461538464,
+     "drawdown_max_r": -3.6520764281808082,
+     "resultat_net_pct_capital": -7.3041528563616165,
+     "cascade_n": 9,
+     "cascade_r_moyen": -0.5478251882477174,
+     "sweep_n": 4,
+     "sweep_r_moyen": 0.31958756651216236,
+     "raisons_sortie": {
+      "stop": 6,
+      "sweep_temps": 4,
+      "sortie_temps": 3
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_B_h5_stab2": {
+    "titre": "Test entree a la cassure - horizon 5 minutes - sortie stabilisation OI definition 2",
+    "entree": "B",
+    "horizon": 5,
+    "stabilisation": 2,
+    "esperance_2023": {
+     "gain_moyen": 0.5866377334619627,
+     "perte_moyenne": 0.7355397069198912,
+     "n": 12
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 15,
+     "r_moyen": -0.2052351946057664,
+     "r_total": -3.078527919086496,
+     "taux_reussite": 0.4,
+     "drawdown_max_r": -5.117826032257231,
+     "resultat_net_pct_capital": -6.157055838172992,
+     "cascade_n": 12,
+     "cascade_r_moyen": -0.07445098672896423,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stabilisation_oi_2": 7,
+      "cascade_refusee": 3,
+      "stop": 3,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 16,
+     "r_moyen": -0.21982363040706482,
+     "r_total": -3.517178086513037,
+     "taux_reussite": 0.3125,
+     "drawdown_max_r": -3.517178086513037,
+     "resultat_net_pct_capital": -7.034356173026074,
+     "cascade_n": 11,
+     "cascade_r_moyen": -0.4073998063029562,
+     "sweep_n": 5,
+     "sweep_r_moyen": 0.19284395656389627,
+     "raisons_sortie": {
+      "stop": 7,
+      "sweep_temps": 5,
+      "stabilisation_oi_2": 4
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 16,
+     "r_moyen": -0.2801120881777359,
+     "r_total": -4.481793410843775,
+     "taux_reussite": 0.375,
+     "drawdown_max_r": -4.481793410843776,
+     "resultat_net_pct_capital": -8.96358682168755,
+     "cascade_n": 11,
+     "cascade_r_moyen": -0.49509210851484137,
+     "sweep_n": 5,
+     "sweep_r_moyen": 0.19284395656389627,
+     "raisons_sortie": {
+      "stop": 7,
+      "sweep_temps": 5,
+      "sortie_temps": 4
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_B_h15_stab1": {
+    "titre": "Test entree a la cassure - horizon 15 minutes - sortie stabilisation OI definition 1",
+    "entree": "B",
+    "horizon": 15,
+    "stabilisation": 1,
+    "esperance_2023": {
+     "gain_moyen": 0.6624556425412415,
+     "perte_moyenne": 0.7962789350304023,
+     "n": 40
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 54,
+     "r_moyen": -0.3899432401730954,
+     "r_total": -21.05693496934715,
+     "taux_reussite": 0.2222222222222222,
+     "drawdown_max_r": -21.05693496934715,
+     "resultat_net_pct_capital": -42.1138699386943,
+     "cascade_n": 40,
+     "cascade_r_moyen": -0.4315952906374914,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.2709373817033923,
+     "raisons_sortie": {
+      "stop": 16,
+      "cascade_refusee": 14,
+      "stabilisation_oi_1": 13,
+      "sweep_temps": 10,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 30,
+     "r_moyen": -0.25033614476463417,
+     "r_total": -7.510084342939026,
+     "taux_reussite": 0.36666666666666664,
+     "drawdown_max_r": -7.560203028916576,
+     "resultat_net_pct_capital": -15.020168685878051,
+     "cascade_n": 19,
+     "cascade_r_moyen": -0.3971412908058396,
+     "sweep_n": 11,
+     "sweep_r_moyen": 0.0032363802156295165,
+     "raisons_sortie": {
+      "stop": 11,
+      "sweep_temps": 11,
+      "stabilisation_oi_1": 5,
+      "cascade_refusee": 3
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 30,
+     "r_moyen": -0.3813831220879938,
+     "r_total": -11.441493662639814,
+     "taux_reussite": 0.3,
+     "drawdown_max_r": -11.46590309979582,
+     "resultat_net_pct_capital": -22.88298732527963,
+     "cascade_n": 19,
+     "cascade_r_moyen": -0.6040575707900916,
+     "sweep_n": 11,
+     "sweep_r_moyen": 0.0032363802156295165,
+     "raisons_sortie": {
+      "stop": 12,
+      "sweep_temps": 11,
+      "sortie_temps": 4,
+      "cascade_refusee": 3
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.3931162607713854,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_B_h15_stab2": {
+    "titre": "Test entree a la cassure - horizon 15 minutes - sortie stabilisation OI definition 2",
+    "entree": "B",
+    "horizon": 15,
+    "stabilisation": 2,
+    "esperance_2023": {
+     "gain_moyen": 0.6660049329172741,
+     "perte_moyenne": 0.7710958199844296,
+     "n": 41
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 55,
+     "r_moyen": -0.35636261238709754,
+     "r_total": -19.599943681290366,
+     "taux_reussite": 0.23636363636363636,
+     "drawdown_max_r": -19.599943681290366,
+     "resultat_net_pct_capital": -39.19988736258073,
+     "cascade_n": 41,
+     "cascade_r_moyen": -0.38553220335226523,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.2709373817033923,
+     "raisons_sortie": {
+      "stop": 16,
+      "stabilisation_oi_2": 14,
+      "cascade_refusee": 14,
+      "sweep_temps": 10,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 32,
+     "r_moyen": -0.31449637807174613,
+     "r_total": -10.063884098295876,
+     "taux_reussite": 0.3125,
+     "drawdown_max_r": -10.088293535451882,
+     "resultat_net_pct_capital": -20.127768196591752,
+     "cascade_n": 20,
+     "cascade_r_moyen": -0.4775829964766059,
+     "sweep_n": 12,
+     "sweep_r_moyen": -0.0426853473969799,
+     "raisons_sortie": {
+      "sweep_temps": 12,
+      "stop": 11,
+      "stabilisation_oi_2": 5,
+      "cascade_refusee": 4
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 32,
+     "r_moyen": -0.39287120652743757,
+     "r_total": -12.571878608878002,
+     "taux_reussite": 0.28125,
+     "drawdown_max_r": -12.596288046034008,
+     "resultat_net_pct_capital": -25.143757217756004,
+     "cascade_n": 20,
+     "cascade_r_moyen": -0.6029827220057122,
+     "sweep_n": 12,
+     "sweep_r_moyen": -0.0426853473969799,
+     "raisons_sortie": {
+      "sweep_temps": 12,
+      "stop": 12,
+      "cascade_refusee": 4,
+      "sortie_temps": 4
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.3931162607713854,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_C_h5_stab1": {
+    "titre": "Test entree pendant la cascade - horizon 5 minutes - sortie stabilisation OI definition 1",
+    "entree": "C",
+    "horizon": 5,
+    "stabilisation": 1,
+    "esperance_2023": null,
+    "filtre_esperance_applique": false,
+    "ajustement_2023": {
+     "n": 10,
+     "r_moyen": -0.7375961011888734,
+     "r_total": -7.375961011888735,
+     "taux_reussite": 0.1,
+     "drawdown_max_r": -7.375961011888735,
+     "resultat_net_pct_capital": -14.75192202377747,
+     "cascade_n": 7,
+     "cascade_r_moyen": -0.7415492762214012,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stabilisation_oi_1": 4,
+      "stop": 4,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 17,
+     "r_moyen": -0.040534189366386475,
+     "r_total": -0.68908121922857,
+     "taux_reussite": 0.47058823529411764,
+     "drawdown_max_r": -3.4125969572438564,
+     "resultat_net_pct_capital": -1.37816243845714,
+     "cascade_n": 8,
+     "cascade_r_moyen": 0.04165437406429537,
+     "sweep_n": 9,
+     "sweep_r_moyen": -0.11359069019365917,
+     "raisons_sortie": {
+      "sweep_temps": 8,
+      "stop": 5,
+      "stabilisation_oi_1": 4
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 17,
+     "r_moyen": -0.2688177397578334,
+     "r_total": -4.569901575883168,
+     "taux_reussite": 0.4117647058823529,
+     "drawdown_max_r": -5.131242712601967,
+     "resultat_net_pct_capital": -9.139803151766335,
+     "cascade_n": 8,
+     "cascade_r_moyen": -0.44344817051752927,
+     "sweep_n": 9,
+     "sweep_r_moyen": -0.11359069019365917,
+     "raisons_sortie": {
+      "sweep_temps": 8,
+      "stop": 6,
+      "sortie_temps": 3
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_C_h5_stab2": {
+    "titre": "Test entree pendant la cascade - horizon 5 minutes - sortie stabilisation OI definition 2",
+    "entree": "C",
+    "horizon": 5,
+    "stabilisation": 2,
+    "esperance_2023": null,
+    "filtre_esperance_applique": false,
+    "ajustement_2023": {
+     "n": 10,
+     "r_moyen": -0.736103340660302,
+     "r_total": -7.3610334066030205,
+     "taux_reussite": 0.1,
+     "drawdown_max_r": -7.361033406603021,
+     "resultat_net_pct_capital": -14.722066813206041,
+     "cascade_n": 7,
+     "cascade_r_moyen": -0.739416761180585,
+     "sweep_n": 3,
+     "sweep_r_moyen": -0.7283720261129751,
+     "raisons_sortie": {
+      "stabilisation_oi_2": 4,
+      "stop": 4,
+      "sweep_temps": 2
+     }
+    },
+    "mesure_2024": {
+     "n": 17,
+     "r_moyen": -0.0939501206535183,
+     "r_total": -1.597152051109811,
+     "taux_reussite": 0.47058823529411764,
+     "drawdown_max_r": -3.4125969572438564,
+     "resultat_net_pct_capital": -3.194304102219622,
+     "cascade_n": 8,
+     "cascade_r_moyen": -0.07185447992085975,
+     "sweep_n": 9,
+     "sweep_r_moyen": -0.11359069019365917,
+     "raisons_sortie": {
+      "sweep_temps": 8,
+      "stop": 5,
+      "stabilisation_oi_2": 4
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 17,
+     "r_moyen": -0.2688177397578334,
+     "r_total": -4.569901575883168,
+     "taux_reussite": 0.4117647058823529,
+     "drawdown_max_r": -5.131242712601967,
+     "resultat_net_pct_capital": -9.139803151766335,
+     "cascade_n": 8,
+     "cascade_r_moyen": -0.44344817051752927,
+     "sweep_n": 9,
+     "sweep_r_moyen": -0.11359069019365917,
+     "raisons_sortie": {
+      "sweep_temps": 8,
+      "stop": 6,
+      "sortie_temps": 3
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.1830959339757023,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_C_h15_stab1": {
+    "titre": "Test entree pendant la cascade - horizon 15 minutes - sortie stabilisation OI definition 1",
+    "entree": "C",
+    "horizon": 15,
+    "stabilisation": 1,
+    "esperance_2023": {
+     "gain_moyen": 0.3957964848799235,
+     "perte_moyenne": 0.8085869292485833,
+     "n": 20
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 34,
+     "r_moyen": -0.4809326966598129,
+     "r_total": -16.35171168643364,
+     "taux_reussite": 0.14705882352941177,
+     "drawdown_max_r": -16.35171168643364,
+     "resultat_net_pct_capital": -32.70342337286728,
+     "cascade_n": 20,
+     "cascade_r_moyen": -0.6279294171293073,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.2709373817033923,
+     "raisons_sortie": {
+      "stabilisation_oi_1": 13,
+      "stop": 10,
+      "sweep_temps": 10,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 11,
+     "r_moyen": 0.10955951281185326,
+     "r_total": 1.205154640930386,
+     "taux_reussite": 0.7272727272727273,
+     "drawdown_max_r": -2.301593966281837,
+     "resultat_net_pct_capital": 2.410309281860772,
+     "cascade_n": 5,
+     "cascade_r_moyen": -0.1569517511826779,
+     "sweep_n": 6,
+     "sweep_r_moyen": 0.331652232807296,
+     "raisons_sortie": {
+      "sweep_temps": 6,
+      "stop": 3,
+      "stabilisation_oi_1": 2
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 11,
+     "r_moyen": 0.051524071772610404,
+     "r_total": 0.5667647894987144,
+     "taux_reussite": 0.7272727272727273,
+     "drawdown_max_r": -2.301593966281837,
+     "resultat_net_pct_capital": 1.133529578997429,
+     "cascade_n": 5,
+     "cascade_r_moyen": -0.2846297214690122,
+     "sweep_n": 6,
+     "sweep_r_moyen": 0.331652232807296,
+     "raisons_sortie": {
+      "sweep_temps": 6,
+      "stop": 3,
+      "sortie_temps": 2
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.103922885507806,
+     "positions_simultanees_max": 1
+    }
+   },
+   "cascade_v1_entree_C_h15_stab2": {
+    "titre": "Test entree pendant la cascade - horizon 15 minutes - sortie stabilisation OI definition 2",
+    "entree": "C",
+    "horizon": 15,
+    "stabilisation": 2,
+    "esperance_2023": {
+     "gain_moyen": 0.505914354643772,
+     "perte_moyenne": 0.8326749348930865,
+     "n": 19
+    },
+    "filtre_esperance_applique": true,
+    "ajustement_2023": {
+     "n": 33,
+     "r_moyen": -0.43210878632329397,
+     "r_total": -14.259589948668701,
+     "taux_reussite": 0.18181818181818182,
+     "drawdown_max_r": -14.259589948668701,
+     "resultat_net_pct_capital": -28.519179897337402,
+     "cascade_n": 19,
+     "cascade_r_moyen": -0.5508666634116427,
+     "sweep_n": 14,
+     "sweep_r_moyen": -0.2709373817033923,
+     "raisons_sortie": {
+      "stabilisation_oi_2": 13,
+      "sweep_temps": 10,
+      "stop": 9,
+      "objectif_sweep": 1
+     }
+    },
+    "mesure_2024": {
+     "n": 13,
+     "r_moyen": -0.06705732162011793,
+     "r_total": -0.8717451810615331,
+     "taux_reussite": 0.6153846153846154,
+     "drawdown_max_r": -3.5320507797287677,
+     "resultat_net_pct_capital": -1.7434903621230662,
+     "cascade_n": 6,
+     "cascade_r_moyen": -0.3967121349225174,
+     "sweep_n": 7,
+     "sweep_r_moyen": 0.2155039469247959,
+     "raisons_sortie": {
+      "sweep_temps": 7,
+      "stop": 4,
+      "stabilisation_oi_2": 2
+     }
+    },
+    "comparaison_sortie_temps_2024": {
+     "n": 13,
+     "r_moyen": -0.08139654127849151,
+     "r_total": -1.0581550366203896,
+     "taux_reussite": 0.6153846153846154,
+     "drawdown_max_r": -3.532050779728767,
+     "resultat_net_pct_capital": -2.116310073240779,
+     "cascade_n": 6,
+     "cascade_r_moyen": -0.4277804441823269,
+     "sweep_n": 7,
+     "sweep_r_moyen": 0.2155039469247959,
+     "raisons_sortie": {
+      "sweep_temps": 7,
+      "stop": 4,
+      "sortie_temps": 2
+     }
+    },
+    "exposition_2024": {
+     "exposition_max_x_capital": 2.103922885507806,
+     "positions_simultanees_max": 1
+    }
+   }
+  }
+ },
+ "niveaux_ds1": {
+  "longs_liquides": {
+   "n_liquidations": 23285,
+   "usd": 1263800522.39694,
+   "taux_attrapees": 0.1488511917543483,
+   "taux_attrapees_usd": 0.39530962309625933,
+   "reference_hasard": 0.24323245755148717,
+   "lift": 0.6119709238346188
+  },
+  "shorts_liquides": {
+   "n_liquidations": 14342,
+   "usd": 470525201.56755996,
+   "taux_attrapees": 0.04058011434946312,
+   "taux_attrapees_usd": 0.10979663948693329,
+   "reference_hasard": 0.08925716398320849,
+   "lift": 0.45464265879092075
+  },
+  "periode": [
+   "2026-10-19",
+   "2026-11-19"
+  ],
+  "amorcage_depuis": "2026-10-02",
+  "avertissement": "liquidations Binance echantillonnees (une par seconde au plus) : minorant, biaise contre les grosses cascades"
+ },
+ "compteur_trading_apres": 111
+}
