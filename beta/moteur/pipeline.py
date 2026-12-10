@@ -224,8 +224,10 @@ def _traverse(run) -> bool:
 
 
 def _funding_pire(run) -> bool:
-    """Un trou de funding paie-t-il le pire observe (v2, V2-9) ? Un run v1 : non, zero."""
-    return getattr(run, "batterie", "v1") == "v2"
+    """Un trou de funding paie-t-il le pire observe (v2, V2-9) ? Un run v1 : non, zero. Un
+    diagnostic v2 (`scripts/diagnostic_v2.py`) le declare au preenregistrement."""
+    return getattr(run, "batterie", "v1") == "v2" or bool(
+        (getattr(run, "preenregistrement", None) or {}).get("funding_manquant_pire"))
 
 
 def trades_du_run(run: Run, series: dict[str, pd.DataFrame]) -> pd.DataFrame:

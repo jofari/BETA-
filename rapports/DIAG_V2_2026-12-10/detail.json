@@ -1,0 +1,1428 @@
+[
+  {
+    "candidate": "auto_r7_01",
+    "experience_origine": "R7",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "run R7 d'origine"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 2961,
+      "n_avec_r": 2961,
+      "r_moyen": -0.10781482055681263,
+      "r_median": -1.001742115477333,
+      "r_sigma": 1.3485944188627632,
+      "r_total": -319.2396836687222,
+      "n_effectif": 594.2079377333275,
+      "mde_r": 0.1375903320589472,
+      "rendement_moyen_pct": -0.7625398331766059,
+      "rendement_total_pct": -2257.88044603593,
+      "win_rate": 0.31239446133063153,
+      "profit_factor": 0.8070780493347799,
+      "mfe_r_moyen": 1.203706793525043,
+      "mae_r_moyen": -1.0769058079807028,
+      "duree_h_mediane": 48.0,
+      "rr": 1.8562517852729081,
+      "profit_factor_r": 0.8433363955684873,
+      "serie_pertes_max": 72,
+      "drawdown_max_r": 355.0484599822646,
+      "risque_par_trade_max_pct": 0.07041292335488175,
+      "sharpe_annuel": -0.9092310973753626,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.1286689754225126,
+      "r_moyen_funding_stresse": -0.12660728736762877,
+      "r_moyen_couts_x2": -0.13651645264923518
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.10781482055681263,
+        "funding_r_moyen": -0.020854154865699987,
+        "r_moyen_hors_funding": -0.1286689754225126,
+        "r_moyen_funding_stresse": -0.12660728736762877,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": false,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.3485944188627632,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 2961,
+        "n_effectif": 594.2079377333275,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.10781482055681263,
+        "r_moyen_couts_x2": -0.13651645264923518,
+        "n": 2961
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -0.9092310973753626,
+        "seuil": 0.5,
+        "n_jours": 1939
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "auto_r7_03",
+    "experience_origine": "R7",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "run R7 d'origine"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 102,
+      "n_avec_r": 102,
+      "r_moyen": 0.37047122408381233,
+      "r_median": -1.0013261215888036,
+      "r_sigma": 1.5062752255992367,
+      "r_total": 37.78806485654886,
+      "n_effectif": 63.75,
+      "mde_r": 0.4691805757131448,
+      "rendement_moyen_pct": 1.857427933653749,
+      "rendement_total_pct": 189.4576492326824,
+      "win_rate": 0.47058823529411764,
+      "profit_factor": 1.6486749173981987,
+      "mfe_r_moyen": 1.6554499314399858,
+      "mae_r_moyen": -1.0137904196658811,
+      "duree_h_mediane": 30.0,
+      "rr": 1.8805934041536494,
+      "profit_factor_r": 1.6716385814699104,
+      "serie_pertes_max": 6,
+      "drawdown_max_r": 6.134991491225846,
+      "risque_par_trade_max_pct": 4.074985276793709,
+      "sharpe_annuel": 0.9640774631361935,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": 0.37910138445448754,
+      "r_moyen_funding_stresse": 0.3505022124260211
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": false,
+      "F1_couts_x2": null,
+      "F2_sharpe_annuel": null,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": 0.37047122408381233,
+        "funding_r_moyen": 0.008630160370675261,
+        "r_moyen_hors_funding": 0.37910138445448754,
+        "r_moyen_funding_stresse": 0.3505022124260211,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.5062752255992367,
+        "sigma_r_retenu": 1.5062752255992367,
+        "n_requis": 225,
+        "n": 102,
+        "n_effectif": 63.75,
+        "n_trades_attendu": null
+      }
+    },
+    "phase_atteinte": "justesse",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 0 (justesse) : une porte n'est pas franchie"
+    ],
+    "issue": "indecidable"
+  },
+  {
+    "candidate": "liquidity_ny_stop_050",
+    "experience_origine": "R8",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "5m",
+      "take_profit_r": 3.0,
+      "horizon_bougies": 72,
+      "debut": null,
+      "origine": "run R8 d'origine"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 10744,
+      "n_avec_r": 10744,
+      "r_moyen": -0.219292784204712,
+      "r_median": -1.146001739412635,
+      "r_sigma": 1.6713821754451914,
+      "r_total": -2356.0816734954255,
+      "n_effectif": 2750.8928345246754,
+      "mde_r": 0.0792528183857457,
+      "rendement_moyen_pct": -0.06856361112958481,
+      "rendement_total_pct": -736.6474379762592,
+      "win_rate": 0.31096425912137005,
+      "profit_factor": 0.8767197369155976,
+      "mfe_r_moyen": 1.482377282744766,
+      "mae_r_moyen": -1.106222805778705,
+      "duree_h_mediane": 1.0,
+      "rr": 1.6580761275725617,
+      "profit_factor_r": 0.7482956020829297,
+      "serie_pertes_max": 41,
+      "drawdown_max_r": 2360.2223401582887,
+      "risque_par_trade_max_pct": 0.010592222425249721,
+      "sharpe_annuel": -3.5598792106395827,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.21901456980279707,
+      "r_moyen_funding_stresse": -0.2241164818823006,
+      "r_moyen_couts_x2": -0.5081319609996898
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.219292784204712,
+        "funding_r_moyen": 0.00027821440191491155,
+        "r_moyen_hors_funding": -0.21901456980279707,
+        "r_moyen_funding_stresse": -0.2241164818823006,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9991807984889488,
+          "ETH": 0.9999925395821793,
+          "SOL": 1.0,
+          "BNB": 0.9999980565920398,
+          "LINK": 0.9999980823514973,
+          "XRP": 1.0
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 2.0,
+        "source_sigma": "borne de Popoviciu, cible a 3 R",
+        "sigma_r_realise": 1.6713821754451914,
+        "sigma_r_retenu": 2.0,
+        "n_requis": 396,
+        "n": 10744,
+        "n_effectif": 2750.8928345246754,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.219292784204712,
+        "r_moyen_couts_x2": -0.5081319609996898,
+        "n": 10744
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -3.5598792106395827,
+        "seuil": 0.5,
+        "n_jours": 1941
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "liquidity_ny_stop_100",
+    "experience_origine": "R8",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "5m",
+      "take_profit_r": 3.0,
+      "horizon_bougies": 72,
+      "debut": null,
+      "origine": "run R8 d'origine"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 10744,
+      "n_avec_r": 10744,
+      "r_moyen": -0.14349444830801797,
+      "r_median": -1.028496148757997,
+      "r_sigma": 1.3063928819950659,
+      "r_total": -1541.7043526213452,
+      "n_effectif": 3179.031928025146,
+      "mde_r": 0.057623833361534614,
+      "rendement_moyen_pct": -0.10788622437958671,
+      "rendement_total_pct": -1159.1295947342796,
+      "win_rate": 0.3817014147431124,
+      "profit_factor": 0.860154274443767,
+      "mfe_r_moyen": 1.1204179309379516,
+      "mae_r_moyen": -0.8681273457059546,
+      "duree_h_mediane": 4.0,
+      "rr": 1.24805100343004,
+      "profit_factor_r": 0.7704737565959047,
+      "serie_pertes_max": 31,
+      "drawdown_max_r": 1552.2894679567742,
+      "risque_par_trade_max_pct": 0.016105243587658073,
+      "sharpe_annuel": -2.955285224925114,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.1432472574931293,
+      "r_moyen_funding_stresse": -0.14857366200127387,
+      "r_moyen_couts_x2": -0.2879133796725634
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.14349444830801797,
+        "funding_r_moyen": 0.000247190814888705,
+        "r_moyen_hors_funding": -0.1432472574931293,
+        "r_moyen_funding_stresse": -0.14857366200127387,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9991807984889488,
+          "ETH": 0.9999925395821793,
+          "SOL": 1.0,
+          "BNB": 0.9999980565920398,
+          "LINK": 0.9999980823514973,
+          "XRP": 1.0
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 2.0,
+        "source_sigma": "borne de Popoviciu, cible a 3 R",
+        "sigma_r_realise": 1.3063928819950659,
+        "sigma_r_retenu": 2.0,
+        "n_requis": 396,
+        "n": 10744,
+        "n_effectif": 3179.031928025146,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.14349444830801797,
+        "r_moyen_couts_x2": -0.2879133796725634,
+        "n": 10744
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -2.955285224925114,
+        "seuil": 0.5,
+        "n_jours": 1941
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "liquidity_ny_stop_150",
+    "experience_origine": "R8",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "5m",
+      "take_profit_r": 3.0,
+      "horizon_bougies": 72,
+      "debut": null,
+      "origine": "run R8 d'origine"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 10744,
+      "n_avec_r": 10744,
+      "r_moyen": -0.11382481613695962,
+      "r_median": -0.18154442690379846,
+      "r_sigma": 1.0439536670024787,
+      "r_total": -1222.933824575494,
+      "n_effectif": 3390.20775493676,
+      "mde_r": 0.04459065511237137,
+      "rendement_moyen_pct": -0.14888632112270045,
+      "rendement_total_pct": -1599.6346341422936,
+      "win_rate": 0.4222822040208489,
+      "profit_factor": 0.8278732564760553,
+      "mfe_r_moyen": 0.8591076834506882,
+      "mae_r_moyen": -0.7164585538856807,
+      "duree_h_mediane": 6.0,
+      "rr": 1.0401987888325535,
+      "profit_factor_r": 0.7603321902583042,
+      "serie_pertes_max": 32,
+      "drawdown_max_r": 1229.1238084836416,
+      "risque_par_trade_max_pct": 0.02033969224861266,
+      "sharpe_annuel": -2.9400059608015323,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.11361153976929671,
+      "r_moyen_funding_stresse": -0.11833044231285018,
+      "r_moyen_couts_x2": -0.21010406632487152
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.11382481613695962,
+        "funding_r_moyen": 0.00021327636766288403,
+        "r_moyen_hors_funding": -0.11361153976929671,
+        "r_moyen_funding_stresse": -0.11833044231285018,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9991807984889488,
+          "ETH": 0.9999925395821793,
+          "SOL": 1.0,
+          "BNB": 0.9999980565920398,
+          "LINK": 0.9999980823514973,
+          "XRP": 1.0
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 2.0,
+        "source_sigma": "borne de Popoviciu, cible a 3 R",
+        "sigma_r_realise": 1.0439536670024787,
+        "sigma_r_retenu": 2.0,
+        "n_requis": 396,
+        "n": 10744,
+        "n_effectif": 3390.20775493676,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.11382481613695962,
+        "r_moyen_couts_x2": -0.21010406632487152,
+        "n": 10744
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -2.9400059608015323,
+        "seuil": 0.5,
+        "n_jours": 1941
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "r10_conjonction",
+    "experience_origine": "R10",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "defaut du moteur"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 326,
+      "n_avec_r": 326,
+      "r_moyen": -0.08716658044416123,
+      "r_median": -0.9547682211975472,
+      "r_sigma": 1.318285532980057,
+      "r_total": -28.41630522479656,
+      "n_effectif": 197.16737087533386,
+      "mde_r": 0.2334897115690535,
+      "rendement_moyen_pct": -0.8944481389952743,
+      "rendement_total_pct": -291.59009331245943,
+      "win_rate": 0.31901840490797545,
+      "profit_factor": 0.8291031493394496,
+      "mfe_r_moyen": 1.135773960710157,
+      "mae_r_moyen": -1.0444203122230618,
+      "duree_h_mediane": 56.0,
+      "rr": 1.8477621692708295,
+      "profit_factor_r": 0.8656183135322804,
+      "serie_pertes_max": 25,
+      "drawdown_max_r": 49.61139576759668,
+      "risque_par_trade_max_pct": 0.5039164815501637,
+      "sharpe_annuel": -0.31710285759260964,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.13893131678108026,
+      "r_moyen_funding_stresse": -0.1145104042091006
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": false,
+      "F1_couts_x2": null,
+      "F2_sharpe_annuel": null,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.08716658044416123,
+        "funding_r_moyen": -0.05176473633691903,
+        "r_moyen_hors_funding": -0.13893131678108026,
+        "r_moyen_funding_stresse": -0.1145104042091006,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.318285532980057,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 326,
+        "n_effectif": 197.16737087533386,
+        "n_trades_attendu": null
+      }
+    },
+    "phase_atteinte": "justesse",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 0 (justesse) : une porte n'est pas franchie"
+    ],
+    "issue": "indecidable"
+  },
+  {
+    "candidate": "r10_disjonction",
+    "experience_origine": "R10",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "defaut du moteur"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 1507,
+      "n_avec_r": 1507,
+      "r_moyen": -0.05644554956092782,
+      "r_median": -0.9857886512490579,
+      "r_sigma": 1.3483784740746407,
+      "r_total": -85.06344318831823,
+      "n_effectif": 494.38130427054466,
+      "mde_r": 0.15081918044757395,
+      "rendement_moyen_pct": -0.541800680350468,
+      "rendement_total_pct": -816.4936252881554,
+      "win_rate": 0.3297942932979429,
+      "profit_factor": 0.8773356400192944,
+      "mfe_r_moyen": 1.2304371471098987,
+      "mae_r_moyen": -1.0376346887615706,
+      "duree_h_mediane": 56.0,
+      "rr": 1.856976160465664,
+      "profit_factor_r": 0.9137793581697377,
+      "serie_pertes_max": 31,
+      "drawdown_max_r": 144.3615208934186,
+      "risque_par_trade_max_pct": 0.1731763412111554,
+      "sharpe_annuel": -0.3877300304350856,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.08539033532730436,
+      "r_moyen_funding_stresse": -0.07805071868847555,
+      "r_moyen_couts_x2": -0.08116392690240819
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.05644554956092782,
+        "funding_r_moyen": -0.028944785766376564,
+        "r_moyen_hors_funding": -0.08539033532730436,
+        "r_moyen_funding_stresse": -0.07805071868847555,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.3483784740746407,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 1507,
+        "n_effectif": 494.38130427054466,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.05644554956092782,
+        "r_moyen_couts_x2": -0.08116392690240819,
+        "n": 1507
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -0.3877300304350856,
+        "seuil": 0.5,
+        "n_jours": 1924
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "r2_mean_reversion",
+    "experience_origine": "R2",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "CHANTIERS (R2)"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 790,
+      "n_avec_r": 790,
+      "r_moyen": -0.22985086060044213,
+      "r_median": -1.0133061308914502,
+      "r_sigma": 1.2959214054620607,
+      "r_total": -181.5821798743493,
+      "n_effectif": 493.75,
+      "mde_r": 0.14504437612684634,
+      "rendement_moyen_pct": -0.9842069611571712,
+      "rendement_total_pct": -777.5234993141653,
+      "win_rate": 0.26962025316455696,
+      "profit_factor": 0.6984789611934312,
+      "mfe_r_moyen": 1.0413024188571038,
+      "mae_r_moyen": -1.1930679346036368,
+      "duree_h_mediane": 40.0,
+      "rr": 1.8611152891318803,
+      "profit_factor_r": 0.687032160459429,
+      "serie_pertes_max": 18,
+      "drawdown_max_r": 185.50998373338905,
+      "risque_par_trade_max_pct": 0.1347636364193178,
+      "sharpe_annuel": -1.7005712119943373,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.24693476902395475,
+      "r_moyen_funding_stresse": -0.2509170483093013,
+      "r_moyen_couts_x2": -0.26362123443328955
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.22985086060044213,
+        "funding_r_moyen": -0.017083908423512612,
+        "r_moyen_hors_funding": -0.24693476902395475,
+        "r_moyen_funding_stresse": -0.2509170483093013,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 2,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.2959214054620607,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 790,
+        "n_effectif": 493.75,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.22985086060044213,
+        "r_moyen_couts_x2": -0.26362123443328955,
+        "n": 790
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -1.7005712119943373,
+        "seuil": 0.5,
+        "n_jours": 1931
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 2 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  },
+  {
+    "candidate": "r4_fear_greed_contrarian",
+    "experience_origine": "R4",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "defaut du moteur"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 801,
+      "n_avec_r": 801,
+      "r_moyen": -0.07049085498090567,
+      "r_median": -0.9904197430995354,
+      "r_sigma": 1.339875119593456,
+      "r_total": -56.463174839705445,
+      "n_effectif": 212.26924833819652,
+      "mde_r": 0.22871601046803175,
+      "rendement_moyen_pct": -0.8794158532991864,
+      "rendement_total_pct": -704.4120984926483,
+      "win_rate": 0.3258426966292135,
+      "profit_factor": 0.8342860403121494,
+      "mfe_r_moyen": 1.1702110604190181,
+      "mae_r_moyen": -1.036688773601031,
+      "duree_h_mediane": 52.0,
+      "rr": 1.846464806482145,
+      "profit_factor_r": 0.8924579897997034,
+      "serie_pertes_max": 35,
+      "drawdown_max_r": 105.97655994549048,
+      "risque_par_trade_max_pct": 0.23590122205192227,
+      "sharpe_annuel": -0.32360969829877473,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.0949801659133398,
+      "r_moyen_funding_stresse": -0.09029201852534485
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": false,
+      "F1_couts_x2": null,
+      "F2_sharpe_annuel": null,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.07049085498090567,
+        "funding_r_moyen": -0.024489310932434116,
+        "r_moyen_hors_funding": -0.0949801659133398,
+        "r_moyen_funding_stresse": -0.09029201852534485,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.339875119593456,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 801,
+        "n_effectif": 212.26924833819652,
+        "n_trades_attendu": null
+      }
+    },
+    "phase_atteinte": "justesse",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 0 (justesse) : une porte n'est pas franchie"
+    ],
+    "issue": "indecidable"
+  },
+  {
+    "candidate": "r9_funding_contrarian",
+    "experience_origine": "R9",
+    "reglage": {
+      "paires": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "LINK",
+        "XRP"
+      ],
+      "timeframe": "4h",
+      "take_profit_r": 2.0,
+      "horizon_bougies": 96,
+      "debut": null,
+      "origine": "defaut du moteur"
+    },
+    "type": "multi_paires",
+    "batterie": "v2",
+    "metriques": {
+      "n": 1118,
+      "n_avec_r": 1118,
+      "r_moyen": -0.047636873288883864,
+      "r_median": -0.9725233296585204,
+      "r_sigma": 1.3490201773535826,
+      "r_total": -53.25802433697216,
+      "n_effectif": 523.350187171416,
+      "mde_r": 0.14665539326878663,
+      "rendement_moyen_pct": -0.38433526772713633,
+      "rendement_total_pct": -429.6868293189384,
+      "win_rate": 0.334525939177102,
+      "profit_factor": 0.9064086740726492,
+      "mfe_r_moyen": 1.2420869234905105,
+      "mae_r_moyen": -1.0303350872996215,
+      "duree_h_mediane": 60.0,
+      "rr": 1.8435332924580003,
+      "profit_factor_r": 0.9267223808861453,
+      "serie_pertes_max": 21,
+      "drawdown_max_r": 72.35564550361545,
+      "risque_par_trade_max_pct": 0.34551554099190235,
+      "sharpe_annuel": -0.3207576268393893,
+      "n_essais_cumules": 111,
+      "r_moyen_hors_funding": -0.08487671441036694,
+      "r_moyen_funding_stresse": -0.0717254362706088,
+      "r_moyen_couts_x2": -0.07350857543019143
+    },
+    "portes": {
+      "J1_couts_inclus": true,
+      "J2_causalite": true,
+      "J4_ordres_limites": true,
+      "J5_journal_des_essais": true,
+      "J7_type_strategie": true,
+      "J6_puissance": true,
+      "F1_couts_x2": false,
+      "F2_sharpe_annuel": false,
+      "C1_placebo": null,
+      "C2_sharpe_degonfle": null,
+      "C3_intervalle_bootstrap": null,
+      "C4_concentration": null,
+      "C5_plateau": null,
+      "C6_stabilite": null,
+      "H1_puissance_hors_echantillon": null,
+      "H2_hors_echantillon": null,
+      "A1_alpha_btc": null
+    },
+    "detail": {
+      "sans_objet": {
+        "C7_pbo": "lot de 1 candidate(s), la PBO ne juge qu'un lot d'au moins 10",
+        "A1_alpha_actif": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A2_buy_and_hold": "strategie de type multi_paires : sa reference est A1_alpha_btc",
+        "A3_neutralite_btc": "strategie de type multi_paires : sa reference est A1_alpha_btc"
+      },
+      "J3_biais_de_survie": {
+        "statut": "non verifie"
+      },
+      "funding": {
+        "r_moyen": -0.047636873288883864,
+        "funding_r_moyen": -0.03723984112148305,
+        "r_moyen_hors_funding": -0.08487671441036694,
+        "r_moyen_funding_stresse": -0.0717254362706088,
+        "stress_cout": 2.0,
+        "stress_revenu": 0.5
+      },
+      "J1_couts_inclus": {
+        "manques": [],
+        "couverture_funding": {
+          "BTC": 0.9990556318681318,
+          "ETH": 0.9998209649986572,
+          "SOL": 1.0,
+          "BNB": 0.9999067164179104,
+          "LINK": 0.9999079528718704,
+          "XRP": 0.9999085086916742
+        },
+        "seuil_couverture": 0.99
+      },
+      "J2_causalite": {
+        "ok": true,
+        "refus": []
+      },
+      "J4_ordres_limites": {
+        "remplissage_tp": "traverse",
+        "exige": "traverse"
+      },
+      "J5_journal_des_essais": {
+        "experience": "DIAG_V2_2026-12-10",
+        "n_essais": 111
+      },
+      "J7_type_strategie": {
+        "type": "multi_paires",
+        "ecarts": [],
+        "n_paires": 6,
+        "longs": true,
+        "shorts": true
+      },
+      "J6_puissance": {
+        "edge_vise_r": 0.25,
+        "sigma_r_suppose": 1.5,
+        "source_sigma": "borne de Popoviciu, cible a 2 R",
+        "sigma_r_realise": 1.3490201773535826,
+        "sigma_r_retenu": 1.5,
+        "n_requis": 223,
+        "n": 1118,
+        "n_effectif": 523.350187171416,
+        "n_trades_attendu": null
+      },
+      "F1_couts_x2": {
+        "multiple": 2.0,
+        "r_moyen": -0.047636873288883864,
+        "r_moyen_couts_x2": -0.07350857543019143,
+        "n": 1118
+      },
+      "F2_sharpe_annuel": {
+        "sharpe_annuel": -0.3207576268393893,
+        "seuil": 0.5,
+        "n_jours": 1846
+      }
+    },
+    "phase_atteinte": "filtres",
+    "mentions": [
+      "BIAIS DE SURVIE NON VERIFIE : aucune paire retiree de la cote dans les donnees, sur une strategie a 6 paires"
+    ],
+    "reserves": [
+      "arret apres la phase 1 (filtres rapides)"
+    ],
+    "issue": "infirmee"
+  }
+]

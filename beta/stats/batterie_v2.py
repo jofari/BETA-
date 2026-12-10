@@ -445,7 +445,9 @@ def dependance_au_funding(trades: pd.DataFrame) -> tuple[list[str], dict]:
     Deux lectures, sur les memes trades :
     - hors funding (V2-5) : le funding rendu, l'esperance reste-t-elle > 0 ?
     - funding stresse dans le sens defavorable (V2-7) : paye x 2, encaisse x 0,5.
-    Rend les mentions (vide si rien a marquer) et le detail chiffre.
+    Rend les mentions (vide si rien a marquer) et le detail chiffre. Une strategie dont
+    l'esperance nette n'est deja pas positive ne « depend » pas du funding : rien a marquer
+    (constate au premier diagnostic du 10/12/2026, R2 perdante marquee a tort).
     """
     if not {"r", "funding_r"} <= set(trades.columns):
         return [], {"raison": "trades sans detail du funding (funding_r)"}
@@ -457,13 +459,14 @@ def dependance_au_funding(trades: pd.DataFrame) -> tuple[list[str], dict]:
     stresse = float((t["r"] - np.where(f > 0, (STRESS_FUNDING_COUT - 1.0) * f,
                                        (STRESS_FUNDING_REVENU - 1.0) * f)).mean())
     mentions = []
-    if not hors > 0:
+    net = float(t["r"].mean())
+    if net > 0 and not hors > 0:
         mentions.append(f"DEPEND DU FUNDING : esperance hors funding {hors:+.4f} R par trade")
-    if not stresse > 0:
+    if net > 0 and not stresse > 0:
         mentions.append(f"FRAGILE AU FUNDING : esperance {stresse:+.4f} R par trade sous funding "
                         f"stresse (paye x {STRESS_FUNDING_COUT:g}, encaisse x "
                         f"{STRESS_FUNDING_REVENU:g})")
-    return mentions, {"r_moyen": float(t["r"].mean()), "funding_r_moyen": float(f.mean()),
+    return mentions, {"r_moyen": net, "funding_r_moyen": float(f.mean()),
                       "r_moyen_hors_funding": hors, "r_moyen_funding_stresse": stresse,
                       "stress_cout": STRESS_FUNDING_COUT, "stress_revenu": STRESS_FUNDING_REVENU}
 

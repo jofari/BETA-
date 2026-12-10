@@ -777,3 +777,10 @@ préenregistrement, voisin inerte du plateau non informatif après un cran doubl
 resserré à 0,04 quand la volatilité saute (`scripts/calibrer_placebo_v2.py`), biais de survie en
 mention pour le multi-paires. Restent à confirmer cinq réglages nés des corrections (seuil et
 décalage du saut, corrélation de neutralité, plateau tout inerte, facteur du cran) : 🟠.
+
+**V2d — diagnostic du 10/12/2026** (`scripts/diagnostic_v2.py`, préenregistré `DIAG_V2_2026-12-10`,
+`diagnostic=True`, compteur inchangé, coffre fermé). Rapport du programme :
+`rapports/DIAG_V2_2026-12-10/RAPPORT.md`. Sur le PC, 10 candidates rejouées, aucune ne dépasse la
+phase 1 (6 échouent aux filtres, 4 manquent de puissance) ; 7 non mesurables ici (R11 : `baa10y`
+absente ; R13 et R14 : or 5m et NDX 1h absents du lake du PC) — à relancer sur le VPS. Corrigé au
+passage : le repli du funding sur les feathers d'ARIT (format freqtrade) levait KeyError.

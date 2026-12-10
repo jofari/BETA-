@@ -150,6 +150,11 @@ def funding(paire: str) -> pd.DataFrame:
     if not chemin.exists():
         raise DataError(f"{p.base} funding absent, ni dans BETA ni dans ARIT ({chemin.name})")
     df = pd.read_feather(chemin)
+    # Le repli sur ARIT lit le format brut de freqtrade : le taux est dans `open` (bougies
+    # 8h, high/low/close a zero). Sans ce renommage, le repli levait KeyError et aucun run
+    # sur un perpetuel ne tournait sur une machine sans copie BETA (constate le 10/12/2026).
+    if "funding_rate" not in df.columns and "open" in df.columns:
+        df = df.rename(columns={"open": "funding_rate"})
     df["date"] = pd.to_datetime(df["date"], utc=True)
     return df[["date", "funding_rate"]].sort_values("date").reset_index(drop=True)
 

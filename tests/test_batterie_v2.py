@@ -244,6 +244,12 @@ def test_la_dependance_au_funding_est_une_mention_pas_une_porte():
     assert not any(p.startswith("F3") for p in batterie_v2.PORTES)
 
 
+def test_une_strategie_deja_perdante_n_est_pas_marquee_dependante_du_funding():
+    perdante = pd.DataFrame({"r": [-0.2, -0.3], "funding_r": [0.05, 0.05]})
+    mentions, detail = batterie_v2.dependance_au_funding(perdante)
+    assert mentions == [] and detail["r_moyen_hors_funding"] < 0
+
+
 def test_le_funding_stresse_double_le_paye_et_divise_l_encaisse_par_deux():
     # Revenu encaisse 0,2 R : stresse, il n'en reste que 0,1 -> r passe de 0,15 a 0,05.
     revenu = pd.DataFrame({"r": [0.15], "funding_r": [-0.2]})
