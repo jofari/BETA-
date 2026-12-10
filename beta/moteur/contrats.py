@@ -44,7 +44,26 @@ COLONNES_SIGNAUX_REQUISES = ("sens",)
 SENS_VALIDES = (-1, 0, 1)
 
 CONFIRMEE, INFIRMEE, INDECIDABLE = "confirmee", "infirmee", "indecidable"
-ISSUES = (CONFIRMEE, INFIRMEE, INDECIDABLE)
+# Batterie v2 (Jonas, 09/12/2026) : trois issues de plus. INDECIDABLE et INFIRMEE gardent le
+# meme sens dans les deux batteries ; VALIDEE est le CONFIRMEE de la v2 (reference du type
+# battue), NEUTRE dit « tout passe, sauf la reference », INVALIDE « un test de justesse echoue :
+# le backtest lui-meme est faux ». PORTAGE DE FUNDING n'est plus une issue depuis le 10/12
+# (Jonas) : c'est une MENTION du verdict (`Verdict.mentions`), qui ne coupe ni n'invalide.
+INVALIDE, NEUTRE, VALIDEE = "invalide", "neutre", "validee"
+ISSUES_V1 = (CONFIRMEE, INFIRMEE, INDECIDABLE)
+ISSUES_V2 = (INVALIDE, INDECIDABLE, INFIRMEE, NEUTRE, VALIDEE)
+ISSUES = ISSUES_V1 + (INVALIDE, NEUTRE, VALIDEE)
+# Les issues qui disent « la candidate a survecu a sa batterie ». Elles exigent toutes les
+# portes executees et franchies (cf. Verdict).
+POSITIVES = (CONFIRMEE, VALIDEE)
+
+# Batteries connues. La v1 (S1-S10) reste celle de tout preenregistrement qui ne declare rien.
+BATTERIES = experiences.BATTERIES
+
+# Remplissage de la cible (ordre limite). « touche » : le toucher suffit (v1, inchange) ;
+# « traverse » : il faut la depasser (v2, impose a tout run d'un preenregistrement v2).
+TOUCHE, TRAVERSE = "touche", "traverse"
+REMPLISSAGES_TP = (TOUCHE, TRAVERSE)
 
 
 class ContratError(RuntimeError):
@@ -166,6 +185,10 @@ class Run:
     graine: int = 0
     preenregistrement: dict = field(default_factory=dict, repr=False)
     lance_le: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    # Remplissage de la cible : `touche` (v1) ou `traverse`. Un preenregistrement v2 impose
+    # `traverse` (porte J4 de la batterie v2) : le constructeur le pose, on ne peut pas
+    # l'oublier.
+    remplissage_tp: str = TOUCHE
 
     def __post_init__(self) -> None:
         id_exp = self.id_experience or self.candidate.hypothese
@@ -175,6 +198,19 @@ class Run:
                 "preenregistrement ne mesure rien d'interpretable.")
         object.__setattr__(self, "id_experience", id_exp)
         object.__setattr__(self, "preenregistrement", experiences.exiger(id_exp))
+        if self.batterie not in BATTERIES:
+            raise ContratError(f"'{id_exp}' declare une batterie inconnue : {self.batterie!r} "
+                               f"(connues : {BATTERIES})")
+        if self.batterie == "v2":
+            object.__setattr__(self, "remplissage_tp", TRAVERSE)
+            fixee = self.preenregistrement.get("graine")
+            if fixee is not None and self.graine != fixee:
+                raise ContratError(f"'{id_exp}' (batterie v2) : graine {self.graine}, "
+                                   f"preenregistree {fixee} — une seule graine par strategie "
+                                   "(V2-22), sinon on garderait le meilleur tirage")
+        if self.remplissage_tp not in REMPLISSAGES_TP:
+            raise ContratError(f"remplissage de la cible inconnu : {self.remplissage_tp!r} "
+                               f"(connus : {REMPLISSAGES_TP})")
         if self.split not in (holdout.TRAIN, holdout.HOLDOUT):
             raise ContratError(f"split inconnu : {self.split}")
         if self.split == holdout.HOLDOUT:
@@ -207,7 +243,20 @@ class Run:
                   f"{self.stop_atr}|{self.take_profit_r}|{self.horizon_bougies}|"
                   f"{self.frais_pct}|{self.slippage_pct}|{self.spread}|{self.funding}|"
                   f"{self.spread_modele}")
+        # Le remplissage n'entre dans l'empreinte que s'il n'est pas celui d'avant le
+        # 09/12/2026 : les runs v1 gardent leur identifiant, un run « traverse » en a un autre.
+        if self.remplissage_tp != TOUCHE:
+            graine += f"|tp={self.remplissage_tp}"
+        # Batterie v2 : la graine tire le placebo et le bootstrap. Une autre graine est une
+        # autre mesure, comptee comme telle — sinon on retirerait C1 et C3 gratuitement.
+        if self.batterie == "v2":
+            graine += f"|graine={self.graine}"
         return hashlib.sha256(graine.encode("utf-8")).hexdigest()[:12]
+
+    @property
+    def batterie(self) -> str:
+        """La batterie qui juge ce run : celle que declare le preenregistrement, v1 sinon."""
+        return self.preenregistrement.get("batterie") or "v1"
 
     @property
     def cout_aller_retour_pct(self) -> float:
@@ -231,6 +280,7 @@ class Run:
                 "frais_pct": self.frais_pct, "slippage_pct": self.slippage_pct,
                 "spread": self.spread, "funding": self.funding,
                 "spread_modele": self.spread_modele,
+                "remplissage_tp": self.remplissage_tp, "batterie": self.batterie,
                 "parametres": dict(self.candidate.parametres),
                 "lance_le": self.lance_le}
 
@@ -245,6 +295,9 @@ class Verdict:
 
     `reserves` liste, en clair, ce qui empeche de conclure. Un verdict sans reserve
     explicite est suspect : c'est ce qui manque a la plupart des backtests publies.
+
+    `mentions` (batterie v2, Jonas 10/12/2026) : ce qui s'ecrit A COTE de l'issue, sans la
+    changer — dependance au funding, biais de survie non verifie d'une strategie multi-paires.
     """
 
     run: Run
@@ -253,17 +306,21 @@ class Verdict:
     portes: dict = field(default_factory=dict)
     reserves: tuple[str, ...] = ()
     n_essais_cumules: int = 0
+    mentions: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.issue not in ISSUES:
             raise ContratError(f"issue inconnue : {self.issue} (connues : {ISSUES})")
-        if self.issue == CONFIRMEE and not self.portes:
-            raise ContratError("CONFIRMEE sans aucune porte franchie : impossible. "
+        if self.issue not in POSITIVES:
+            return
+        etiquette = self.issue.upper()
+        if not self.portes:
+            raise ContratError(f"{etiquette} sans aucune porte franchie : impossible. "
                                "Une candidate se confirme en survivant a la batterie.")
-        if self.issue == CONFIRMEE and self.portes_echouees:
-            raise ContratError(f"CONFIRMEE alors que {self.portes_echouees} ont echoue")
-        if self.issue == CONFIRMEE and self.portes_non_executees:
-            raise ContratError(f"CONFIRMEE alors que {self.portes_non_executees} n'ont pas "
+        if self.portes_echouees:
+            raise ContratError(f"{etiquette} alors que {self.portes_echouees} ont echoue")
+        if self.portes_non_executees:
+            raise ContratError(f"{etiquette} alors que {self.portes_non_executees} n'ont pas "
                                "tourne — une porte non executee ne se presume pas franchie")
 
     @property
@@ -282,12 +339,12 @@ class Verdict:
 
     @property
     def survit(self) -> bool:
-        return self.issue == CONFIRMEE
+        return self.issue in POSITIVES
 
     def texte(self) -> str:
         """Le verdict en clair, reserves comprises. Destine a etre lu, pas parse."""
         lignes = [f"{self.run.candidate.etiquette} ({self.run.id_experience}) : "
-                  f"{self.issue.upper()}",
+                  f"{self.issue.upper()}" + "".join(f" — {m}" for m in self.mentions),
                   f"  run {self.run.id} — {self.run.split} — essai cumule "
                   f"n° {self.n_essais_cumules}"]
         for cle, valeur in self.metriques.items():
@@ -304,5 +361,5 @@ class Verdict:
         return {**self.run.resume(), "issue": self.issue, "metriques": self.metriques,
                 "portes": self.portes, "portes_echouees": self.portes_echouees,
                 "portes_non_executees": self.portes_non_executees,
-                "reserves": list(self.reserves),
+                "reserves": list(self.reserves), "mentions": list(self.mentions),
                 "n_essais_cumules": self.n_essais_cumules}

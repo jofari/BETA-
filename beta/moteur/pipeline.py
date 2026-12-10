@@ -18,6 +18,9 @@ passait aucune. Son rapport est ecrit avec le run (`epreuve.json`).
 
 from __future__ import annotations
 
+import dataclasses
+import functools
+import inspect
 import json
 import logging
 from datetime import UTC, datetime
@@ -28,9 +31,17 @@ import pandas as pd
 from beta import config
 from beta.lake import lecture, univers
 from beta.moteur import causalite, espace_r
-from beta.moteur.contrats import Candidate, Run, Verdict
+from beta.moteur.contrats import (
+    INDECIDABLE,
+    TOUCHE,
+    TRAVERSE,
+    Candidate,
+    ContratError,
+    Run,
+    Verdict,
+)
 from beta.protocole import experiences, holdout
-from beta.stats import batterie, multitest, synthetique
+from beta.stats import batterie, batterie_v2, multitest, synthetique
 
 log = logging.getLogger("beta.moteur.pipeline")
 
@@ -38,6 +49,12 @@ RESULTATS = config.DATA / "runs"
 N_CHEMINS_SYNTHETIQUES = 200
 CAPITAL = 100_000.0
 RISQUE_PAR_TRADE_PCT = 1.0
+# Batterie v2, plateau : les parametres de la barriere que le moteur fait varier lui-meme. Tout
+# autre cran preenregistre designe un argument nomme de `signaux()` de la candidate.
+PARAMETRES_DU_RUN = ("take_profit_r", "horizon_bougies", "stop_atr")
+# Batterie v2, plateau : un voisin sans effet est rejoue une fois a cran x ce facteur avant
+# d'etre dit non informatif (Jonas 10/12/2026, V2-13).
+ELARGISSEMENT_CRAN = 2
 
 
 def _bornes_du_split(run: Run) -> tuple[str | None, str | None]:
@@ -201,6 +218,16 @@ def eprouver_le_run(run: Run, series: dict[str, pd.DataFrame]) -> dict:
     return rapport
 
 
+def _traverse(run) -> bool:
+    """La cible doit-elle etre traversee (v2) ? Un run sans le champ est un run d'avant : non."""
+    return getattr(run, "remplissage_tp", TOUCHE) == TRAVERSE
+
+
+def _funding_pire(run) -> bool:
+    """Un trou de funding paie-t-il le pire observe (v2, V2-9) ? Un run v1 : non, zero."""
+    return getattr(run, "batterie", "v1") == "v2"
+
+
 def trades_du_run(run: Run, series: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Applique la candidate a chaque paire et empile les trades. Une ligne = un signal."""
     morceaux = []
@@ -213,7 +240,8 @@ def trades_du_run(run: Run, series: dict[str, pd.DataFrame]) -> pd.DataFrame:
             horizon_bougies=run.horizon_bougies, stop_atr=run.stop_atr,
             cout_aller_retour_pct=run.cout_aller_retour_pct,
             spread=run.spread, funding=run.funding, paire=paire,
-            spread_modele=run.spread_modele)
+            spread_modele=run.spread_modele,
+            tp_traverse=_traverse(run), funding_manquant_pire=_funding_pire(run))
         if not trades.empty:
             morceaux.append(trades)
     if not morceaux:
@@ -257,7 +285,8 @@ def _resultats_synthetiques(run: Run, series: dict[str, pd.DataFrame],
                 horizon_bougies=run.horizon_bougies, stop_atr=run.stop_atr,
                 cout_aller_retour_pct=run.cout_aller_retour_pct,
                 spread=run.spread, funding=run.funding, paire=f"{paire}~{i}",
-                spread_modele=run.spread_modele)
+                spread_modele=run.spread_modele,
+                tp_traverse=_traverse(run), funding_manquant_pire=_funding_pire(run))
         except Exception as exc:                     # noqa: BLE001 - un chemin ne doit pas
             log.debug("chemin synthetique %d ecarte : %s", i, exc)   # tuer le temoin entier
             continue
@@ -272,8 +301,14 @@ def executer(run: Run, *, equities_voisines: dict[str, pd.DataFrame] | None = No
              trades_lot: dict[str, pd.DataFrame] | None = None,
              generateur_synthetique: str = "phase",
              n_chemins: int = N_CHEMINS_SYNTHETIQUES,
-             enregistrer: bool = True, epreuve: dict | None = None) -> tuple[Verdict, dict]:
+             enregistrer: bool = True, epreuve: dict | None = None,
+             juger_v2: bool = True) -> tuple[Verdict, dict]:
     """Le run complet. Rend (verdict, artefacts) — artefacts contient trades et courbes.
+
+    Batterie v2 (preenregistrement `batterie="v2"`, Jonas 09/12/2026) : `batterie_v2.evaluer`
+    remplace S1-S10, sans chemins synthetiques. `juger_v2=False` (premier passage de
+    `cribler`) mesure les trades sans juger : ni plateau, ni hors echantillon — ce passage ne
+    sert qu'a reunir le lot, et ouvrir le hors echantillon la le bruler pour rien.
 
     `famille` ferme la dette T9. Sans elle, `batterie.evaluer` laissait
     `portes["S1_benjamini_hochberg"]` a `None`, et comme `issue()` n'accorde CONFIRMEE que
@@ -289,6 +324,8 @@ def executer(run: Run, *, equities_voisines: dict[str, pd.DataFrame] | None = No
     `epreuve` : le rapport d'une epreuve deja passee sur ces memes series (second passage de
     `cribler`). Absent, l'epreuve tourne ici, avant tout calcul (`eprouver_le_run`).
     """
+    if run.batterie == "v2":
+        _garder_v2(run, juger_v2, enregistrer)
     series = series_du_run(run)
     if not series:
         raise lecture.DataError(f"aucune serie disponible pour {run.paires} "
@@ -299,11 +336,15 @@ def executer(run: Run, *, equities_voisines: dict[str, pd.DataFrame] | None = No
     tous = trades_du_run(run, series)
     sequence = espace_r.enchainer(tous)
     courbe = espace_r.equity(sequence, CAPITAL, RISQUE_PAR_TRADE_PCT)
+    n = experiences.n_essais_pour(run.id_experience) if n_essais is None else int(n_essais)
+
+    if run.batterie == "v2":
+        return _executer_v2(run, series, tous, sequence, courbe, n=n, epreuve=epreuve,
+                            trades_lot=trades_lot, juger=juger_v2, enregistrer=enregistrer)
 
     synthetiques = _resultats_synthetiques(run, series, generateur_synthetique, n_chemins) \
         if n_chemins else []
 
-    n = experiences.n_essais_pour(run.id_experience) if n_essais is None else int(n_essais)
     resultat = batterie.evaluer(
         sequence, equity=courbe, series_marche=series,
         n_essais=n, cout_aller_retour_pct=run.cout_aller_retour_pct,
@@ -341,6 +382,351 @@ def executer(run: Run, *, equities_voisines: dict[str, pd.DataFrame] | None = No
     return verdict, artefacts
 
 
+# =========================================================================================
+# Batterie v2 (Jonas, 09/12/2026) : ce que le moteur fournit a `batterie_v2.evaluer`
+# =========================================================================================
+
+def _garder_v2(run: Run, juger: bool, enregistrer: bool) -> None:
+    """Ce qu'un run v2 doit respecter AVANT qu'une seule bougie soit lue (relecture critique
+    du 09/12/2026).
+
+    - Il se mesure en train : un preenregistrement v2 autorise le coffre pour la seule
+      phase 3, que la batterie ouvre elle-meme (`_ouvrir_hors_echantillon`). Un run v2 lance
+      dans le coffre le lirait comme un echantillon, avant toute phase.
+    - Il juge en s'enregistrant : un jugement peut ouvrir le hors echantillon, et une
+      ouverture ne reste jamais sans la mesure qui l'a payee.
+    - Il garde la cible preenregistree : elle fixe la puissance calculee avant le test.
+    """
+    if run.split != holdout.TRAIN:
+        raise ContratError(f"'{run.id_experience}' (batterie v2) : un run se mesure en train ; "
+                           "le hors echantillon ne s'ouvre que par la batterie, une fois, "
+                           "apres les phases 0 a 2")
+    if juger and not enregistrer:
+        raise ContratError(f"'{run.id_experience}' (batterie v2) : un jugement s'enregistre "
+                           "(il peut ouvrir le hors echantillon) — enregistrer=False "
+                           "n'est permis qu'avec juger_v2=False")
+    cible = run.preenregistrement.get("take_profit_r")
+    if cible is not None and abs(float(cible) - float(run.take_profit_r)) > 1e-12:
+        raise ContratError(f"'{run.id_experience}' (batterie v2) : cible du run "
+                           f"{run.take_profit_r:g} R, preenregistree {float(cible):g} R — la "
+                           "puissance a ete calculee pour celle-la")
+
+
+def _executer_v2(run: Run, series: dict[str, pd.DataFrame], tous: pd.DataFrame,
+                 sequence: pd.DataFrame, courbe: pd.DataFrame, *, n: int,
+                 epreuve: dict | None, trades_lot: dict[str, pd.DataFrame] | None,
+                 juger: bool, enregistrer: bool) -> tuple[Verdict, dict]:
+    """Juge un run deja mesure en echantillon avec la batterie v2.
+
+    Les trois fonctions passees a la batterie (plateau, hors echantillon, BTC) ne tournent que
+    si leur phase est atteinte : c'est la batterie qui decide, pas le moteur. Si le hors
+    echantillon a ete ouvert et que la suite casse, le run en echantillon est journalise
+    quand meme (INDECIDABLE) avant de laisser remonter l'erreur : une ouverture ne reste
+    jamais sans la mesure qui l'a payee.
+    """
+    signaux = (f"{len(tous)} signaux mesures, {len(sequence)} retenus apres elimination des "
+               "chevauchements")
+    artefacts = {"trades": tous, "sequence": sequence, "equity": courbe, "detail": {},
+                 "series": list(series), "epreuve": epreuve, "hors_echantillon": None}
+    if not juger:
+        # Premier passage d'un criblage : on reunit le lot, on ne juge rien, on n'ecrit rien.
+        if enregistrer:
+            log.warning("%s : mesure v2 sans jugement, non enregistree", run.id)
+        verdict = Verdict(run=run, issue=INDECIDABLE, metriques={"n": len(sequence)},
+                          reserves=("mesure sans jugement (premier passage du criblage)",
+                                    signaux), n_essais_cumules=n)
+        return verdict, artefacts
+
+    ouverture = {"tentee": False}
+
+    def ouvrir() -> dict:
+        ouverture["tentee"] = True
+        return _ouvrir_hors_echantillon(run)
+
+    try:
+        resultat = batterie_v2.evaluer(
+            sequence, series_marche=series, n_essais=n,
+            preenregistrement=run.preenregistrement, execution=_execution_du_run(run),
+            epreuve=epreuve, rendements_marche=lambda actif: _rendements_actif(run, actif),
+            voisins=lambda: _voisins_du_plateau(run, series, sequence),
+            trades_lot=trades_lot, hors_echantillon=ouvrir,
+            jours_hors_echantillon=_jours_hors_echantillon(run),
+            taille_lot=_taille_du_lot(run, trades_lot), graine=run.graine)
+    except Exception:
+        if ouverture["tentee"] and enregistrer:
+            log.error("%s : la batterie v2 casse apres l'ouverture du hors echantillon ; le run "
+                      "est journalise INDECIDABLE", run.id)
+            experiences.enregistrer_run(run.id, run.id_experience, run.candidate.nom,
+                                        run.candidate.empreinte, INDECIDABLE)
+            experiences.marquer_mesuree(run.id_experience, run.id, INDECIDABLE)
+        raise
+
+    verdict = Verdict(run=run, issue=resultat["issue"], metriques=resultat["metriques"],
+                      portes=resultat["portes"],
+                      reserves=tuple(resultat["reserves"]) + (signaux,),
+                      n_essais_cumules=n, mentions=tuple(resultat["mentions"]))
+    artefacts["detail"] = {**resultat["detail"], "batterie": batterie_v2.VERSION,
+                           "phase_atteinte": resultat["phase_atteinte"]}
+    artefacts["hors_echantillon"] = resultat.get("hors_echantillon_trades")
+    if enregistrer:
+        _ecrire(verdict, artefacts)
+    log.info("%s", verdict.texte())
+    return verdict, artefacts
+
+
+def _execution_du_run(run: Run) -> dict:
+    """La politique de couts et d'execution du run, telle que la batterie v2 la verifie (J1, J4).
+
+    Aucun perpetuel retire de la cote n'est dans le lake (six paires encore cotees, plus les
+    TradFi) : le biais de survie est donc toujours « non verifie » ici, et le verdict le dit.
+    """
+    return {"frais_pct": run.frais_pct, "slippage_pct": run.slippage_pct,
+            "spread": run.spread, "funding": run.funding, "spread_modele": run.spread_modele,
+            "remplissage_tp": run.remplissage_tp, "take_profit_r": run.take_profit_r,
+            "cout_aller_retour_pct": run.cout_aller_retour_pct,
+            "funding_manquant_pire": _funding_pire(run),
+            "perpetuels": [p for p in run.paires if not _est_indice(p)],
+            "paires_retirees_incluses": False}
+
+
+def _taille_du_lot(run: Run, trades_lot: dict[str, pd.DataFrame] | None) -> int:
+    """Entre combien de candidates l'experience choisit (C7) : jamais moins que le lot mesure
+    ensemble, que les tailles declarees au preenregistrement, ni que les candidates distinctes
+    deja journalisees sous cette experience (relecture critique du 09/12/2026 : dix runs
+    separes evitaient la PBO). Les voisins du plateau ne sont pas journalises : ils n'y sont
+    pas."""
+    declarees = []
+    for champ in ("famille_taille", "n_configurations"):
+        try:
+            declarees.append(int(run.preenregistrement.get(champ) or 0))
+        except (TypeError, ValueError):
+            continue
+    empreintes = {e.get("empreinte") for e in experiences.runs_journalises()
+                  if e.get("experience") == run.id_experience and e.get("empreinte")
+                  and e.get("split") != holdout.HOLDOUT}
+    empreintes.add(run.candidate.empreinte)
+    return max([len(trades_lot or {}), len(empreintes), *declarees])
+
+
+def _rendements_actif(run: Run, actif: str) -> pd.Series | None:
+    """Rendements journaliers de `actif` (cloture a cloture) sur la periode du run : la
+    reference de la phase 4 v2 (le BTC, ou l'actif trade d'une strategie sur un seul actif)."""
+    debut, fin = _bornes_du_split(run)
+    try:
+        df = lecture.load(actif, "1d", debut=debut, fin=fin)
+    except (lecture.DataError, KeyError) as exc:
+        log.warning("reference %s indisponible pour la phase 4 : %s", actif, exc)
+        return None
+    if df.empty:
+        return None
+    jours = pd.DatetimeIndex(pd.to_datetime(df["date"], utc=True)).as_unit("ns")
+    clotures = pd.Series(df["close"].to_numpy(dtype=float), index=jours)
+    return clotures.resample("1D").last().dropna().pct_change().dropna()
+
+
+def _fin_hors_echantillon(run: Run) -> pd.Timestamp | None:
+    """Derniere bougie hors echantillon disponible, SANS lire un prix (colonne `date` seule).
+
+    Au timeframe du run (ce qu'on lira), a defaut en 1d (stocke pour toute paire et tout
+    indice).
+    """
+    debut = holdout.DEBUT.date().isoformat()
+    fins = []
+    for paire in run.paires:
+        for timeframe in dict.fromkeys((run.timeframe, "1d")):
+            try:
+                dates = lecture.load(paire, timeframe, debut=debut, colonnes=())
+            except (lecture.DataError, KeyError, ValueError):
+                continue
+            if not dates.empty:
+                fins.append(pd.to_datetime(dates["date"], utc=True).max())
+                break
+    return max(fins) if fins else None
+
+
+def _jours_hors_echantillon(run: Run) -> float | None:
+    """Duree du hors echantillon, en jours, SANS en lire un seul prix : la puissance attendue
+    de la phase 3 se calcule avant d'ouvrir quoi que ce soit. Deja ouvert par CE run : la
+    duree figee a l'ouverture (un rejeu ne voit pas les bougies arrivees depuis)."""
+    deja = experiences.hors_echantillon_ouvert(run.id_experience, run.candidate.empreinte)
+    if deja and deja.get("run_echantillon") == run.id and deja.get("fin_hors_echantillon"):
+        fin = pd.Timestamp(deja["fin_hors_echantillon"], tz="UTC")
+    else:
+        fin = _fin_hors_echantillon(run)
+    if fin is None:
+        return None
+    return float((fin - holdout.DEBUT) / pd.Timedelta(days=1)) + 1.0
+
+
+def _valeur_de_base(run: Run, parametre: str):
+    """La valeur d'un parametre du plateau : champ du run, ou argument nomme de `signaux()`."""
+    if parametre in PARAMETRES_DU_RUN:
+        return getattr(run, parametre)
+    try:
+        signature = inspect.signature(run.candidate.signaux)
+    except (TypeError, ValueError):
+        return None
+    argument = signature.parameters.get(parametre)
+    if argument is None or argument.default is inspect.Parameter.empty:
+        return None
+    return argument.default
+
+
+def _voisin(run: Run, parametre: str, valeur) -> Run:
+    """Le run voisin : un seul parametre deplace d'un cran, tout le reste identique."""
+    if parametre in PARAMETRES_DU_RUN:
+        return dataclasses.replace(run, **{parametre: valeur})
+    candidate = run.candidate
+    voisine = dataclasses.replace(
+        candidate, nom=f"{candidate.nom}[{parametre}={valeur}]",
+        signaux=functools.partial(candidate.signaux, **{parametre: valeur}),
+        parametres={**candidate.parametres, parametre: valeur})
+    return dataclasses.replace(run, candidate=voisine)
+
+
+def _valeurs_voisines(base, cran) -> list[tuple[int, object, str | None]]:
+    """(signe, valeur, raison) pour base - cran et base + cran. `raison` dit pourquoi le voisin
+    n'existe pas : cran non entier sur un parametre entier, ou signe de la base franchi."""
+    entier = isinstance(base, int) and not isinstance(base, bool)
+    voisins = []
+    for signe in (-1, 1):
+        if entier and not float(cran).is_integer():
+            voisins.append((signe, None, f"cran {cran} non entier sur un parametre entier"))
+            continue
+        valeur = base + signe * (int(cran) if entier else float(cran))
+        if (base > 0 and valeur <= 0) or (base < 0 and valeur >= 0):
+            voisins.append((signe, valeur, f"hors domaine : {valeur} change le signe de {base}"))
+            continue
+        voisins.append((signe, valeur, None))
+    return voisins
+
+
+def _r_de(sequence: pd.DataFrame) -> np.ndarray:
+    if sequence is None or sequence.empty or "r" not in sequence.columns:
+        return np.empty(0, dtype=float)
+    return pd.to_numeric(sequence["r"], errors="coerce").to_numpy(dtype=float)
+
+
+def _voisins_du_plateau(run: Run, series: dict[str, pd.DataFrame],
+                        base: pd.DataFrame) -> list[dict]:
+    """Rejoue la candidate a +/-1 cran de chaque parametre preenregistre (`crans`).
+
+    Un parametre a la fois, DEUX voisins prevus par parametre, toujours dits : un voisin qui
+    ne peut pas exister porte une `raison` et compte du mauvais cote (`batterie_v2.plateau`).
+    Un voisin sans effet est rejoue une fois a cran x ELARGISSEMENT_CRAN ; toujours sans effet,
+    il est `non_informatif` (parametre inerte, Jonas 10/12/2026) et sort du compte. Memes
+    series, memes couts, meme remplissage ; l'epreuve de
+    causalite n'est pas refaite (meme code, deja eprouve sur ces series). Les voisins ne sont
+    ni journalises ni comptes : ils ne creent aucune candidate, ils ne peuvent que retirer un
+    verdict (decision a confirmer, `DECISIONS.md`).
+    """
+    crans = run.preenregistrement.get("crans") or {}
+    r_base = _r_de(base)
+    voisins: list[dict] = []
+    for parametre, cran in crans.items():
+        valeur_base = _valeur_de_base(run, parametre)
+        if valeur_base is None or isinstance(valeur_base, bool) \
+                or not isinstance(valeur_base, (int, float)):
+            voisins += [{"parametre": parametre, "signe": signe,
+                         "raison": "parametre inconnu du run et de signaux(), ou sans valeur "
+                                   "numerique par defaut"} for signe in (-1, 1)]
+            continue
+        larges = {s: (v, x) for s, v, x in _valeurs_voisines(valeur_base,
+                                                              cran * ELARGISSEMENT_CRAN)}
+        for signe, valeur, raison in _valeurs_voisines(valeur_base, cran):
+            ligne = {"parametre": parametre, "signe": signe, "base": valeur_base,
+                     "valeur": valeur}
+            if raison:
+                voisins.append({**ligne, "raison": raison})
+                continue
+            mesure = _rejouer_voisin(run, series, parametre, valeur, r_base)
+            if mesure.get("sans_effet"):
+                valeur_large, raison_large = larges[signe]
+                if raison_large:
+                    mesure = {"non_informatif": True,
+                              "raison": f"sans effet, et cran double impossible : {raison_large}"}
+                else:
+                    ligne = {**ligne, "valeur": valeur_large,
+                             "cran_elargi": cran * ELARGISSEMENT_CRAN}
+                    mesure = _rejouer_voisin(run, series, parametre, valeur_large, r_base)
+                    if mesure.get("sans_effet"):
+                        mesure = {"non_informatif": True,
+                                  "raison": "sans effet meme a cran double : parametre inerte "
+                                            "(plateau plat, non compte)"}
+            voisins.append({**ligne, **mesure})
+    return voisins
+
+
+def _rejouer_voisin(run: Run, series: dict[str, pd.DataFrame], parametre: str, valeur,
+                    r_base: np.ndarray) -> dict:
+    """Mesure d'un voisin : `{n, r_moyen}`, `{sans_effet: True}` (sequence identique a la
+    base) ou `{raison}` (rejeu casse)."""
+    try:
+        sequence = espace_r.enchainer(trades_du_run(_voisin(run, parametre, valeur), series))
+    except Exception as exc:                         # noqa: BLE001 - un voisin casse est dit
+        return {"raison": f"rejeu impossible : {exc}"}
+    r = _r_de(sequence)
+    if len(r) == len(r_base) and np.allclose(r, r_base, rtol=0.0, atol=1e-12, equal_nan=True):
+        return {"sans_effet": True}
+    finis = r[np.isfinite(r)]
+    return {"n": int(len(finis)), "r_moyen": float(finis.mean()) if len(finis) else float("nan")}
+
+
+def _ouvrir_hors_echantillon(run: Run) -> dict:
+    """Ouvre le hors echantillon pour CETTE candidate, une seule fois, et le mesure.
+
+    Le hors echantillon est le coffre, la periode scellee de BETA (`holdout.DEBUT`), jusqu'a la
+    derniere
+    bougie disponible a l'ouverture, lue sur la seule colonne `date` puis FIGEE. L'ouverture
+    est journalisee dans RUNS.jsonl AVANT toute lecture de prix, par une ecriture qui leve
+    (`experiences.journaliser_ouverture`) : si elle echoue, rien n'est lu. Elle porte le run
+    en echantillon qui l'a payee. Une seconde ouverture pour la meme experience et la meme
+    empreinte est refusee, sauf le rejeu de CE run (meme identifiant, graine comprise), qui
+    relit la meme periode figee : meme chiffre, rien de nouveau n'est vu.
+    """
+    deja = experiences.hors_echantillon_ouvert(run.id_experience, run.candidate.empreinte)
+    if deja and deja.get("run_echantillon") != run.id:
+        return {"raison": f"hors echantillon deja ouvert le {str(deja.get('date'))[:10]} pour "
+                          f"cette candidate par le run {deja.get('run_echantillon')} : il ne "
+                          "sert qu'une fois"}
+    if deja:
+        fin = deja.get("fin_hors_echantillon")
+    else:
+        derniere = _fin_hors_echantillon(run)
+        if derniere is None:
+            return {"raison": "aucune bougie hors echantillon"}
+        fin = derniere.strftime("%Y-%m-%dT%H:%M:%S")
+    try:
+        oos = dataclasses.replace(run, split=holdout.HOLDOUT, debut=None, fin=fin)
+    except (ContratError, experiences.ProtocoleError) as exc:
+        return {"raison": str(exc)}
+    if deja and deja.get("run_id") != oos.id:
+        return {"raison": f"rejeu different de l'ouverture (run {deja.get('run_id')}, ici "
+                          f"{oos.id}) : refuse"}
+    if not deja:
+        try:
+            experiences.journaliser_ouverture(
+                oos.id, run.id_experience, run.candidate.nom, run.candidate.empreinte,
+                run_echantillon=run.id, fin=fin, graine=run.graine)
+        except experiences.ProtocoleError as exc:
+            return {"raison": f"ouverture non journalisee, hors echantillon NON lu : {exc}"}
+    try:
+        series = series_du_run(oos)
+        if not any(not df.empty for df in series.values()):
+            return {"raison": "aucune bougie hors echantillon"}
+        epreuve = eprouver_le_run(oos, series)
+        sequence = espace_r.enchainer(trades_du_run(oos, series))
+    except causalite.EpreuveRefusee as exc:
+        return {"raison": f"epreuve de causalite refusee hors echantillon : {exc}"}
+    except Exception as exc:                         # noqa: BLE001 - l'ouverture est journalisee
+        log.error("%s : mesure hors echantillon impossible : %s", oos.id, exc)
+        return {"raison": f"mesure hors echantillon impossible : {exc}"}
+    dates = [pd.to_datetime(df["date"], utc=True) for df in series.values() if not df.empty]
+    return {"trades": sequence, "run_id": oos.id, "epreuve": epreuve,
+            "debut": str(min(d.min() for d in dates).date()),
+            "fin": str(max(d.max() for d in dates).date())}
+
+
 def _ecrire(verdict: Verdict, artefacts: dict) -> None:
     """Un dossier par run : le verdict, le detail de la batterie, les trades.
 
@@ -369,6 +755,9 @@ def _ecrire(verdict: Verdict, artefacts: dict) -> None:
             encoding="utf-8")
         artefacts["sequence"].to_parquet(dossier / "trades.parquet", index=False)
         artefacts["equity"].to_parquet(dossier / "equity.parquet", index=False)
+        hors = artefacts.get("hors_echantillon")
+        if hors is not None and not hors.empty:
+            hors.to_parquet(dossier / "trades_hors_echantillon.parquet", index=False)
         if artefacts.get("epreuve"):
             (dossier / "epreuve.json").write_text(
                 json.dumps(artefacts["epreuve"], indent=2, ensure_ascii=False, default=str),
@@ -441,6 +830,12 @@ def cribler(candidates: dict[str, Candidate], paires: tuple[str, ...], timeframe
     if len(familles) > 1:
         raise experiences.ProtocoleError(
             f"un lot ne melange pas les familles de compteur : {sorted(familles)}")
+    registre = experiences.etat()
+    batteries = {(registre.get(options.get("id_experience") or c.hypothese) or {})
+                 .get("batterie") or "v1" for c in candidates.values()}
+    if len(batteries) > 1:
+        raise experiences.ProtocoleError(
+            f"un lot ne melange pas les batteries : {sorted(batteries)}")
     famille_compteur = familles.pop() if familles else "trading"
     n_lot = experiences.compteur(famille=famille_compteur) + len(candidates)
     log.info("criblage de %d candidate(s) a N = %d essais cumules figes",
@@ -450,7 +845,9 @@ def cribler(candidates: dict[str, Candidate], paires: tuple[str, ...], timeframe
     for nom, candidate in candidates.items():
         try:
             run = Run(candidate=candidate, paires=paires, timeframe=timeframe, **options)
-            premiers[nom] = executer(run, n_chemins=0, n_essais=n_lot, enregistrer=False)
+            # v2 : le premier passage mesure sans juger — ni plateau, ni hors echantillon.
+            premiers[nom] = executer(run, n_chemins=0, n_essais=n_lot, enregistrer=False,
+                                     juger_v2=False)
         except Exception as exc:                     # noqa: BLE001 - une candidate cassee
             log.error("candidate '%s' ecartee du criblage : %s", nom, exc)
 

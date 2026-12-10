@@ -751,3 +751,29 @@ hors dépôt (ou `BETA_DS2_ENV`), rôle Postgres en lecture seule ; sans ce fich
 |---|---|---|
 | ~~SE1~~ | ~~Brancher sur la vraie base DS2 : où DS2 est déployé (schéma `ds2` dans la base DS1, ou base à part)~~ | ✅ **fermée 28/11** — Jonas : la base de DS2 rentre dans DS1. Schéma `ds2` de la base DS1 (conteneur `ds1-db`), code `jofari/DS2-cloud` dans `/opt/ds2/code`, timer `ds2-pipeline` toutes les 5 min, version `finbert-v2`. L'onglet lit avec le rôle `beta_lecture` (lecture seule) |
 | **SE2** | Le sentiment n'est relié aux prix par aucun test : ce n'est pas un signal. Tout usage en stratégie passe par un préenregistrement (invariant n° 4) | 🟠 ouverte |
+
+
+## V2 — batterie v2 (09/12/2026)
+
+Texte de Jonas, ce qui est codé et les 24 défauts à confirmer : `DECISIONS.md` § Batterie v2.
+Codée le 09/12 : `beta/stats/batterie_v2.py`, `placebo.py`, `puissance.py` ; branche v2 de
+`pipeline.executer` (plateau, hors échantillon ouvert une seule fois, alpha BTC) ; cible
+remplie seulement si traversée (`espace_r.evaluer(tp_traverse=...)`, `Run.remplissage_tp`) ;
+préenregistrement v2 vérifié par `experiences.verifier_v2` ; rapport du programme et outil MCP
+de clôture. Tests : `tests/test_batterie_v2.py`. La v1 (S1-S10) ne change pas.
+
+| # | Reste | Statut |
+|---|---|---|
+| **V2a** | Confirmation des 24 défauts (V2-20 invariant n° 6 d'abord ; V2-1 tranché le 10/12 : « le coffre ») | 🔴 décision de Jonas |
+| **V2b** | Biais de survie (J3) : le lake n'a aucun perpétuel retiré de la cote, donc toujours « non vérifié ». Le vérifier demande d'ajouter des perpétuels délistés (historique public Binance) | 🟠 ouverte |
+| **V2c** | Le dashboard web (`beta/rapport/web`, couleurs des verdicts) et l'outil MCP de préenregistrement ne connaissent pas encore la v2 | 🟠 ouverte |
+| **V2d** | Aucune expérience n'est préenregistrée en v2 : le premier run réel reste à faire | 🟡 attend une hypothèse |
+
+**V2a — 10/12/2026.** Les 24 défauts sont tranchés ou confirmés par Jonas
+(`DECISIONS.md` § Batterie v2) ; corrections codées le même jour : funding en mentions (stressé
+payé × 2, encaissé × 0,5 ; trous au pire funding observé), une seule série journalière marquée au
+marché (F2 et phase 4), référence de la phase 4 selon le type de stratégie (J7), graine fixée au
+préenregistrement, voisin inerte du plateau non informatif après un cran doublé, seuil du placebo
+resserré à 0,04 quand la volatilité saute (`scripts/calibrer_placebo_v2.py`), biais de survie en
+mention pour le multi-paires. Restent à confirmer cinq réglages nés des corrections (seuil et
+décalage du saut, corrélation de neutralité, plateau tout inerte, facteur du cran) : 🟠.

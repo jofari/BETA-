@@ -231,7 +231,8 @@ def _heures_par_bougie(df: pd.DataFrame) -> float:
     return float(heures) if heures > 0 else float("nan")
 
 
-def _serie_funding(df: pd.DataFrame, heures_funding: float = HEURES_FUNDING) -> np.ndarray:
+def _serie_funding(df: pd.DataFrame, heures_funding: float = HEURES_FUNDING,
+                   garder_trous: bool = False) -> np.ndarray:
     """Cout de funding PAR BOUGIE, en fraction du notionnel. Signe brut, non oriente.
 
     Le pipeline joint `funding_rate` en PALIER : merge_asof recopie le dernier taux regle
@@ -244,18 +245,34 @@ def _serie_funding(df: pd.DataFrame, heures_funding: float = HEURES_FUNDING) -> 
 
     Colonne absente (indice, chemin synthetique) => zero, sans erreur : une paire sans
     perpetuel ne paie pas de funding, ce n'est pas une donnee manquante. NaN (trou de
-    jointure, warm-up) => zero aussi : un trou ne doit pas faire sauter le trade.
+    jointure, warm-up) => zero aussi : un trou ne doit pas faire sauter le trade. Avec
+    `garder_trous`, le NaN reste : l'appelant le remplit lui-meme (`pires_funding`, v2).
     """
     if "funding_rate" not in df.columns:
         return np.zeros(len(df))
     taux = pd.to_numeric(df["funding_rate"], errors="coerce").to_numpy(dtype=float)
-    taux = np.where(np.isfinite(taux), taux, 0.0)
+    if not garder_trous:
+        taux = np.where(np.isfinite(taux), taux, 0.0)
     heures = _heures_par_bougie(df)
     if not np.isfinite(heures) or heures_funding <= 0:
         # Pas de pas identifiable : on paie un reglement plein par bougie. Sens de l'erreur
         # volontaire — surestimer un cout n'a jamais fabrique d'edge.
         return taux
     return taux * (heures / float(heures_funding))
+
+
+def pires_funding(funding: np.ndarray) -> tuple[float, float]:
+    """Le pire funding observe par bougie, pour un long puis pour un short (batterie v2).
+
+    Jonas 10/12/2026 (V2-9) : une bougie sans funding connu n'est pas gratuite. Elle paie le
+    pire de la serie dans le sens du trade : le plus haut taux pour un long (il le paie), le
+    plus bas pour un short (il paie quand le taux est negatif). Serie sans aucun taux connu :
+    (0, 0), une paire sans perpetuel ne paie rien (J1 refuse deja un perpetuel mal couvert).
+    """
+    connus = funding[np.isfinite(funding)]
+    if not len(connus):
+        return 0.0, 0.0
+    return float(connus.max()), float(connus.min())
 
 
 def _fenetres(valeurs: np.ndarray, depart: np.ndarray, horizon: int) -> np.ndarray:
@@ -279,8 +296,20 @@ def evaluer(df: pd.DataFrame, signaux: pd.DataFrame, *, take_profit_r: float = 2
             funding: bool = False, fenetre_spread: int = FENETRE_SPREAD,
             heures_funding: float = HEURES_FUNDING, paire: str = "",
             periode_atr: int = PERIODE_ATR,
-            spread_modele: str = MODELE_SPREAD) -> pd.DataFrame:
+            spread_modele: str = MODELE_SPREAD,
+            tp_traverse: bool = False, funding_manquant_pire: bool = False) -> pd.DataFrame:
     """Rejoue chaque signal en triple barriere. Une ligne par signal, en R.
+
+    `tp_traverse` (batterie v2, Jonas 09/12/2026 : « ordre limite rempli seulement si le prix
+    traverse la limite ») : la cible est un ordre LIMITE pose dans le carnet ; un prix qui la
+    touche sans la depasser ne garantit pas le remplissage (file d'attente). A True, le TP
+    exige un plus haut STRICTEMENT au-dessus de la cible (un plus bas strictement en dessous
+    pour un short). Le stop, ordre declenche au contact, reste au toucher. False par defaut :
+    les runs de la batterie v1 se rejouent a l'identique.
+
+    `funding_manquant_pire` (batterie v2, Jonas 10/12/2026) : une bougie tenue sans funding
+    connu paie le pire funding observe sur la serie, dans le sens du trade (`pires_funding`),
+    au lieu de zero. False par defaut, pour la meme raison.
 
     `df` : OHLCV du lake (colonnes date/open/high/low/close), plus `funding_rate` si le
     pipeline l'a jointe. `signaux` : la sortie de `Candidate.appliquer`, alignee ligne a
@@ -332,7 +361,9 @@ def evaluer(df: pd.DataFrame, signaux: pd.DataFrame, *, take_profit_r: float = 2
 
     spread_tout = (_serie_spread(df, fenetre_spread, spread_modele) if spread
                    else np.zeros(n))
-    funding_tout = _serie_funding(df, heures_funding) if funding else np.zeros(n)
+    funding_tout = (_serie_funding(df, heures_funding, garder_trous=funding_manquant_pire)
+                    if funding else np.zeros(n))
+    pires = pires_funding(funding_tout) if funding and funding_manquant_pire else None
     if funding and "funding_rate" not in df.columns:
         log.debug("%s : funding demande mais colonne absente — cout de funding nul",
                   paire or "serie")
@@ -343,15 +374,20 @@ def evaluer(df: pd.DataFrame, signaux: pd.DataFrame, *, take_profit_r: float = 2
         morceaux.append(_bloc(
             positions[debut:debut + taille_bloc], hauts, bas, clotures, dates,
             sens_tout, entree_tout, risque_tout, spread_tout, funding_tout,
-            horizon, take_profit_r, cout_aller_retour_pct, n))
+            horizon, take_profit_r, cout_aller_retour_pct, n, tp_traverse, pires))
     trades = pd.concat(morceaux, ignore_index=True)
     trades.insert(0, "paire", paire)
     return trades
 
 
 def _bloc(positions, hauts, bas, clotures, dates, sens_tout, entree_tout, risque_tout,
-          spread_tout, funding_tout, horizon, take_profit_r, cout_pct, n) -> pd.DataFrame:
-    """Le calcul lui-meme, sur un paquet de signaux. Aucune boucle sur les signaux."""
+          spread_tout, funding_tout, horizon, take_profit_r, cout_pct, n,
+          tp_traverse: bool = False,
+          pires: tuple[float, float] | None = None) -> pd.DataFrame:
+    """Le calcul lui-meme, sur un paquet de signaux. Aucune boucle sur les signaux.
+
+    `pires` : (long, short) qui remplacent un funding inconnu sur les bougies tenues ; None =
+    les trous valent zero (`_serie_funding` les a deja remplis)."""
     depart = positions + 1                       # la fenetre s'ouvre APRES la bougie d'entree
     sens = sens_tout[positions].astype(float)
     entree = entree_tout[positions]
@@ -365,7 +401,10 @@ def _bloc(positions, hauts, bas, clotures, dates, sens_tout, entree_tout, risque
     cible = entree + sens * risque * take_profit_r
     long = (sens > 0)[:, None]
     touche_sl = np.where(long, f_bas <= stop[:, None], f_haut >= stop[:, None])
-    touche_tp = np.where(long, f_haut >= cible[:, None], f_bas <= cible[:, None])
+    if tp_traverse:
+        touche_tp = np.where(long, f_haut > cible[:, None], f_bas < cible[:, None])
+    else:
+        touche_tp = np.where(long, f_haut >= cible[:, None], f_bas <= cible[:, None])
     # NaN de fin de serie : les comparaisons rendent False, donc aucune barriere fantome.
 
     i_sl, i_tp = _premier(touche_sl), _premier(touche_tp)
@@ -403,8 +442,11 @@ def _bloc(positions, hauts, bas, clotures, dates, sens_tout, entree_tout, risque
     # Funding : cumul sur les bougies tenues, de la premiere bougie APRES l'entree — celle
     # d'avant est deja reglee quand on entre a la cloture — a la bougie de sortie incluse.
     # Signe par le sens : positif = paye par le long, encaisse par le short.
-    funding_cumul = np.nansum(np.where(masque, _fenetres(funding_tout, depart, horizon),
-                                       0.0), axis=1)
+    f_funding = _fenetres(funding_tout, depart, horizon)
+    if pires is not None:
+        # Les NaN au-dela de la fin de serie sont hors du masque : seuls les trous tenus paient.
+        f_funding = np.where(np.isnan(f_funding), np.where(long, pires[0], pires[1]), f_funding)
+    funding_cumul = np.nansum(np.where(masque, f_funding, 0.0), axis=1)
     funding_pct = 100.0 * sens * funding_cumul
     total_pct = cout_pct + spread_pct + funding_pct
 

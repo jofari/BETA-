@@ -66,7 +66,7 @@ d'edge.
    comptées dans aucun des deux : **A3 tranchée par Jonas le 23/10** (archives des décisions).
    Un **diagnostic** (`diagnostic=True`, Jonas 24/10, T1F) est journalisé au registre sans
    avancer le compteur : il re-mesure contre un modèle nul des signaux déjà comptés.
-5. **Hold-out scellé.** Aucune donnée postérieure à la date de scellement ne sert à choisir
+5. **Le coffre (hold-out scellé, 2025+).** Aucune donnée postérieure à la date de scellement ne sert à choisir
    quoi que ce soit. Le regarder, c'est le brûler. ⚠️ Depuis le 13/10 : **consommé** pour
    l'allocation quotidienne (voies A/B/C, VC2-VC5 l'ont regardé hors moteur), qui ne se juge
    plus qu'en forward ; **scellé** pour tout le reste, et toute lecture de train passe par
@@ -138,6 +138,21 @@ et embargo, corrélation des courbes d'équity entre candidates, PBO du choix da
 (`beta/stats/batterie.py`) rendent l'issue ; leurs seuils ne changent que par décision de Jonas.
 Les outils informatifs (`sharpe`, `risque`, `robustesse`, `selection`, `fiche`) donnent des
 chiffres à lire à côté, sans seuil et sans verdict. Détail : `beta/stats/CLAUDE.md`.
+
+**Batterie v2** (Jonas, 09/12/2026, corrigée le 10/12 ; `beta/stats/batterie_v2.py`) : cinq
+phases (justesse, filtres rapides, chance ou edge, hors échantillon, référence), arrêt au premier
+échec, cinq verdicts (INVALIDE, INDÉCIDABLE, INFIRMÉE, NEUTRE, VALIDÉE) et des **mentions** écrites
+à côté sans le changer (dépendance au funding, biais de survie non vérifié d'une stratégie
+multi-paires). Elle ne juge que les préenregistrements qui déclarent `batterie="v2"` ; S1-S10
+restent la batterie de toutes les autres. Un préenregistrement v2 fixe l'edge visé, le nombre de
+trades attendu, la cible, les crans du plateau, le **type de stratégie** et la **graine**, et il
+est refusé sans être payé si la puissance attendue est insuffisante. Le coffre (2025+) y sert de
+hors échantillon, ouvert **une fois par candidate** et seulement si les phases 0 à 2 passent.
+Pour la v2, **l'invariant n° 6 dépend du type** : hold à volatilité égale (long seul), alpha sur
+l'actif (un actif), alpha sur le BTC (plusieurs paires), neutralité au BTC (neutre au marché).
+**Vocabulaire (Jonas, 10/12/2026)** : « le coffre » = la période scellée 2025+ de BETA ; « DS1 » =
+le collecteur du VPS, et rien d'autre ; l'identifiant de code reste `holdout`. Les 24 défauts sont
+tranchés ; cinq réglages nés des corrections restent à confirmer : `DECISIONS.md` § Batterie v2.
 
 ## Contexte machine — le PC
 

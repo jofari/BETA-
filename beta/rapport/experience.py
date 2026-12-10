@@ -39,8 +39,8 @@ from datetime import UTC, datetime
 import pandas as pd
 
 from beta import config
-from beta.protocole import experiences
-from beta.stats import descriptif
+from beta.protocole import experiences, holdout
+from beta.stats import batterie_v2, descriptif
 from beta.stats.batterie import PORTES
 
 log = logging.getLogger("beta.rapport.experience")
@@ -50,7 +50,9 @@ SCRIPT = "scripts/rapport_experience.py"
 SORTIE = config.RACINE / "rapports"
 TOLERANCE = 1e-9
 
-ISSUES = {"confirmee": "CONFIRMÉE", "infirmee": "INFIRMÉE", "indecidable": "INDÉCIDABLE"}
+ISSUES = {"confirmee": "CONFIRMÉE", "infirmee": "INFIRMÉE", "indecidable": "INDÉCIDABLE",
+          # Batterie v2 (09/12/2026)
+          "invalide": "INVALIDE", "neutre": "NEUTRE", "validee": "VALIDÉE"}
 
 # Memes libelles que la fiche du dashboard (`web/fiche.js`, ETIQUETTE_PORTE).
 PORTES_LIBELLES = {
@@ -64,6 +66,28 @@ PORTES_LIBELLES = {
     "S8_buy_and_hold": "S8 · buy-and-hold",
     "S9_diversification": "S9 · diversification",
     "S10_pbo": "S10 · PBO (CSCV)",
+    # Batterie v2 (09/12/2026)
+    "J1_couts_inclus": "J1 · coûts inclus",
+    "J2_causalite": "J2 · pas de regard dans le futur",
+    "J4_ordres_limites": "J4 · cible remplie si traversée",
+    "J5_journal_des_essais": "J5 · journal des essais",
+    "J6_puissance": "J6 · puissance",
+    "J7_type_strategie": "J7 · type de stratégie conforme",
+    "F1_couts_x2": "F1 · espérance à coûts × 2",
+    "F2_sharpe_annuel": "F2 · Sharpe annualisé",
+    "C1_placebo": "C1 · placebo",
+    "C2_sharpe_degonfle": "C2 · Sharpe dégonflé",
+    "C3_intervalle_bootstrap": "C3 · IC bootstrap par blocs",
+    "C4_concentration": "C4 · concentration",
+    "C5_plateau": "C5 · plateau",
+    "C6_stabilite": "C6 · stabilité",
+    "C7_pbo": "C7 · PBO (lot ≥ 10)",
+    "H1_puissance_hors_echantillon": "H1 · puissance hors échantillon",
+    "H2_hors_echantillon": "H2 · hors échantillon",
+    "A1_alpha_actif": "A1 · alpha sur l'actif (un actif)",
+    "A1_alpha_btc": "A1 · alpha sur le BTC (plusieurs paires)",
+    "A2_buy_and_hold": "A2 · buy-and-hold (long seul)",
+    "A3_neutralite_btc": "A3 · neutralité au BTC (neutre)",
 }
 
 # Les champs de `batterie.json` montres pour chaque porte, sous leur NOM du moteur : le
@@ -80,6 +104,36 @@ CHAMPS_PORTES = {
                         "ecart_rendement_pct", "ecart_sharpe"),
     "S9_diversification": ("correlation_max", "avec", "seuil"),
     "S10_pbo": ("pbo", "seuil", "n_configs", "raison"),
+    # Batterie v2 (09/12/2026). C3 est une liste, lue a part.
+    "J1_couts_inclus": ("manques", "couverture_funding"),
+    "J2_causalite": ("ok", "raison"),
+    "J4_ordres_limites": ("remplissage_tp", "exige"),
+    "J5_journal_des_essais": ("experience", "n_essais"),
+    "J6_puissance": ("edge_vise_r", "sigma_r_retenu", "source_sigma", "n_requis", "n",
+                     "n_effectif", "raison"),
+    "F1_couts_x2": ("r_moyen", "r_moyen_couts_x2", "raison"),
+    "F2_sharpe_annuel": ("sharpe_annuel", "seuil", "n_jours", "raison"),
+    "C1_placebo": ("observe", "placebo_moyenne", "placebo_centile_95", "p_value", "seuil",
+                   "n_tirages",
+                   "n_clones", "part_tete_reelle", "part_tete_placebo_mediane", "raison"),
+    "C2_sharpe_degonfle": ("sharpe", "sharpe_seuil", "n_essais", "dsr"),
+    "C4_concentration": ("meilleur_mois", "r_moyen_sans_meilleur_mois", "meilleure_paire",
+                         "r_moyen_sans_meilleure_paire", "paire", "raison"),
+    "C5_plateau": ("part_positifs", "seuil", "n_voisins", "n_comptes", "plat", "raison"),
+    "C6_stabilite": ("annees_positives", "n_annees", "paires_positives", "n_paires", "paires",
+                     "raison"),
+    "C7_pbo": ("pbo", "seuil", "n_configs", "raison"),
+    "H1_puissance_hors_echantillon": ("jours_hors_echantillon", "n_attendu",
+                                      "n_effectif_attendu", "n_requis", "n_realise",
+                                      "n_effectif_realise", "raison"),
+    "H2_hors_echantillon": ("r_moyen_echantillon", "r_moyen_hors_echantillon", "seuil", "n",
+                            "debut", "fin", "raison"),
+    "A1_alpha_actif": ("reference", "alpha", "es_alpha", "ic_bas_alpha", "t_alpha", "beta", "n",
+                       "raison"),
+    "A1_alpha_btc": ("alpha", "es_alpha", "ic_bas_alpha", "t_alpha", "beta", "n", "raison"),
+    "A3_neutralite_btc": ("correlation", "seuil", "n", "raison"),
+    "J7_type_strategie": ("type", "ecarts", "n_paires", "raison"),
+    "A2_buy_and_hold": ("sharpe_candidate", "sharpe_reference", "ecart_annuel", "n", "raison"),
 }
 
 SORTIES = {"TP": "cible (TP)", "SL": "stop (SL)", "horizon": "horizon"}
@@ -258,6 +312,8 @@ def charger(id_exp: str, *, registre: pathlib.Path | None = None,
     else:
         dernier: dict[str, str] = {}
         for e in runs_exp:
+            if e.get("split") == holdout.HOLDOUT:   # ouverture du hors echantillon (v2)
+                continue
             dernier[e.get("candidate") or "?"] = e.get("run_id")
         ids = list(dernier.values())
         noms = {v: k for k, v in dernier.items()}
@@ -416,6 +472,13 @@ def _porte(v: Variante, porte: str) -> str:
     if porte == "S3_bootstrap" and isinstance(detail, list):
         return " ; ".join(f"p_value (ell = {_valeur(x.get('ell_demande') or x.get('ell'))}) = "
                           f"{_valeur(x.get('p_value'))}" for x in detail)
+    if porte == "C3_intervalle_bootstrap" and isinstance(detail, dict) \
+            and isinstance(detail.get("longueurs"), list):
+        return " ; ".join(f"ic_bas (ell = {_valeur(x.get('ell_demande'))}) = "
+                          f"{_valeur(x.get('ic_bas'))}" for x in detail["longueurs"])
+    if porte not in (v.verdict.get("portes") or {}) and porte in (v.batterie.get("sans_objet")
+                                                                  or {}):
+        return f"sans objet : {v.batterie['sans_objet'][porte]}"
     return " ; ".join(f"{c} = {_valeur(_champ(detail, c))}"
                       for c in CHAMPS_PORTES.get(porte, ()) if _champ(detail, c) is not None)
 
@@ -424,12 +487,31 @@ def _issue(v: Variante) -> str:
     if not v.present:
         return "run absent"
     issue = v.verdict.get("issue")
-    return ISSUES.get(issue, str(issue or "sans issue"))
+    # v2 : les mentions (funding, biais de survie) s'ecrivent a cote du verdict, en clair.
+    mentions = "".join(f" — ⚠️ {m}" for m in v.verdict.get("mentions") or ())
+    return ISSUES.get(issue, str(issue or "sans issue")) + mentions
 
 
 def _etat_porte(v: Variante, porte: str) -> str:
     etat = (v.verdict.get("portes") or {}).get(porte, "absente")
+    if etat == "absente" and v.verdict.get("batterie") == batterie_v2.VERSION:
+        return "sans objet"          # v2 : une porte qui ne s'applique pas n'est pas ecrite
     return {True: "ok", False: "**ÉCHEC**", None: "non exécutée"}.get(etat, "absente")
+
+
+def _portes_de(variantes: list[Variante]) -> tuple[str, ...]:
+    """Les portes de la batterie qui a juge l'experience : S1-S10, ou celles de la v2."""
+    if any(v.present and v.verdict.get("batterie") == batterie_v2.VERSION for v in variantes):
+        return batterie_v2.PORTES
+    return PORTES
+
+
+def _n_portes(v: Variante, portes: tuple[str, ...]) -> int:
+    """Le denominateur des portes echouees : S1-S10 pour la v1 (comme avant), les portes que le
+    verdict a ecrites pour la v2 (une porte sans objet n'y est pas)."""
+    if v.verdict.get("batterie") != batterie_v2.VERSION:
+        return len(PORTES)
+    return len(v.verdict.get("portes") or {}) or len(portes)
 
 
 def _section_preenregistrement(exp: Experience) -> list[str]:
@@ -562,16 +644,22 @@ def _section_portes(exp: Experience, libelles: dict[str, str]) -> list[str]:
     L = ["### Batterie, porte par porte (`verdict.json` et `batterie.json`)", ""]
     if not presents:
         return L + ["Aucun run lisible."]
+    portes = _portes_de(presents)
     entetes = ["Porte"] + [libelles.get(v.candidate, v.candidate) for v in presents]
     lignes = [[PORTES_LIBELLES.get(p, p)] + [_etat_porte(v, p) for v in presents]
-              for p in PORTES]
+              for p in portes]
     lignes.append(["Portes échouées"] + [f"{len(v.verdict.get('portes_echouees') or [])} sur "
-                                         f"{len(PORTES)}" for v in presents])
+                                         f"{_n_portes(v, portes)}" for v in presents])
     L += _table(entetes, lignes)
     for v in presents:
         L += ["", f"**{libelles.get(v.candidate, v.candidate)}** (`{v.candidate}`, run "
               f"`{v.run_id}`) — champs du moteur :", ""]
-        for p in PORTES:
+        survie = v.batterie.get(batterie_v2.SURVIE)
+        if isinstance(survie, dict):
+            L.append(f"- J3 · biais de survie : {survie.get('statut')} (statut, pas une porte)")
+        if v.batterie.get("phase_atteinte"):
+            L.append(f"- phase atteinte : {v.batterie['phase_atteinte']}")
+        for p in portes:
             texte = _porte(v, p)
             if texte:
                 L.append(f"- {PORTES_LIBELLES.get(p, p)} : {texte}")
@@ -755,11 +843,12 @@ def _bloc_variantes(exp: Experience, libelles: dict) -> list[str]:
     entete = (f"{'variante':<{largeur}}  {'issue':<11} {'n':>5}  {'R net':>6}  {'R brut':>6}  "
               f"{'coûts':>5}  {'MDE':>5}  échouées")
     lignes = ["```", entete]
+    portes = _portes_de(exp.variantes)
     for v in exp.variantes:
         m = v.verdict.get("metriques") or {}
         d = decomposition(v.trades)
         issue = _issue(v).lower()
-        echouees = f"{len(v.verdict.get('portes_echouees') or [])}/{len(PORTES)}" \
+        echouees = f"{len(v.verdict.get('portes_echouees') or [])}/{_n_portes(v, portes)}" \
             if v.present else "—"
         lignes.append(f"{libelles.get(v.candidate, v.candidate):<{largeur}}  {issue:<11} "
                       f"{entier(m.get('n')):>5}  {nb(m.get('r_moyen'), 2, True):>6}  "

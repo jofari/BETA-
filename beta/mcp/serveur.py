@@ -221,9 +221,11 @@ def _deposer(module: str, code: str, ecraser: bool = False, **_) -> dict:
 
 
 @outil("beta_run_backtest",
-       "Crible une candidate : triple barriere en espace-R, puis la batterie S1-S10. "
+       "Crible une candidate : triple barriere en espace-R, puis la batterie S1-S10 "
+       "(ou la batterie v2 si le preenregistrement la declare). "
        "REFUSE de tourner si l'hypothese de la candidate n'est pas preenregistree. "
-       "Rend un verdict confirmee / infirmee / indecidable, avec ses reserves.",
+       "Rend un verdict confirmee / infirmee / indecidable (v2 : invalide, indecidable, "
+       "infirmee, neutre, validee), avec ses mentions et ses reserves.",
        {"type": "object",
         "properties": {"module": {"type": "string"},
                        "paires": {"type": "array", "items": {"type": "string"}},
@@ -262,17 +264,18 @@ def _publier(id: str, verdict: str, resultat: str, **_) -> dict:  # noqa: A002
     # Le verdict sort du programme, pas de l'appelant (audit du 05/11, point 5). Un modele
     # branche ici pouvait ecrire « confirmee » sans qu'aucun run n'existe. On ne clot donc
     # que ce que le moteur a REELLEMENT mesure, et avec le verdict que lui a rendu.
-    from beta.moteur.contrats import CONFIRMEE, INDECIDABLE, INFIRMEE
-    from beta.protocole import experiences
+    from beta.moteur.contrats import ISSUES
+    from beta.protocole import experiences, holdout
     experiences.exiger(id)            # hypothese inconnue -> refus de preenregistrement
-    if verdict not in (CONFIRMEE, INFIRMEE, INDECIDABLE):
-        raise ValueError(f"verdict inconnu : {verdict!r} "
-                         f"(attendu : {CONFIRMEE}, {INFIRMEE} ou {INDECIDABLE})")
+    if verdict not in ISSUES:
+        raise ValueError(f"verdict inconnu : {verdict!r} (attendu : {', '.join(ISSUES)})")
     statut = (experiences.etat().get(id) or {}).get("statut")
     if statut in ("clos", "abandonne"):
         raise ValueError(f"'{id}' est deja {statut} : on ne la clot pas une seconde fois")
+    # Une ouverture du hors echantillon (batterie v2, `split="holdout"`) n'est pas un verdict :
+    # elle est journalisee pour ne servir qu'une fois, son issue n'en est pas une.
     issues = [r.get("issue") for r in experiences.runs_journalises()
-              if r.get("experience") == id]
+              if r.get("experience") == id and r.get("split") != holdout.HOLDOUT]
     if not issues:
         raise ValueError(f"aucun run journalise pour '{id}' : lancer beta_run_backtest "
                          "avant de clore — un verdict sans mesure n'est pas un verdict")

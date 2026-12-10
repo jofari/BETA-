@@ -411,6 +411,21 @@ function ongletActif(nom) {
   }
 }
 
+// La colonne sticky des runs se plafonne a la hauteur visible du .stage. Cette hauteur
+// n'est pas exprimable en CSS (topbar + modebar variables), on la publie donc en variable.
+function mesurerStage() {
+  const stage = document.querySelector(".stage");
+  if (stage) {
+    document.documentElement.style.setProperty("--stage-h", stage.clientHeight + "px");
+  }
+}
+if (typeof ResizeObserver === "function") {
+  new ResizeObserver(mesurerStage).observe(document.querySelector(".stage"));
+} else {
+  window.addEventListener("resize", mesurerStage);
+}
+mesurerStage();
+
 document.querySelectorAll(".tab").forEach((t) =>
   t.addEventListener("click", () => ongletActif(t.dataset.onglet)));
 $("#rafraichir").addEventListener("click", charger);

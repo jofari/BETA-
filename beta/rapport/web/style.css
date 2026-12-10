@@ -192,9 +192,31 @@ td.muet { color: var(--text-muted); }
   display: grid; grid-template-columns: minmax(220px, 260px) 1fr;
   gap: var(--gap); align-items: start;
 }
-@media (max-width: 900px) { .fiche-grille { grid-template-columns: 1fr; } }
-.fiche-aside { position: sticky; top: var(--gap); }
-.fiche-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.fiche-aside {
+  position: sticky; top: var(--gap);
+  /* Sans plafond, une liste plus haute que l'ecran depasse le bas du scrollport sticky :
+     les derniers runs deviennent inatteignables. On plafonne a la hauteur visible du
+     .stage (publiee par app.js) et on fait defiler la liste a l'interieur. */
+  max-height: calc(var(--stage-h, 100vh) - var(--gap) * 2);
+  display: flex; flex-direction: column; min-height: 0;
+}
+#fiche-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-right: -6px; padding-right: 6px; }
+.fiche-actions { flex: 0 0 auto; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+/* L'atelier n'a pas d'actions ancrees en bas : tout le panneau defile d'un bloc. */
+#onglet-atelier .fiche-aside { overflow-y: auto; }
+
+.fiche-aside, #fiche-liste { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.fiche-aside::-webkit-scrollbar, #fiche-liste::-webkit-scrollbar { width: 8px; }
+.fiche-aside::-webkit-scrollbar-thumb, #fiche-liste::-webkit-scrollbar-thumb {
+  background: var(--border); border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+  .fiche-grille { grid-template-columns: 1fr; }
+  /* En colonne unique, brider la hauteur couperait la liste au milieu de la page. */
+  .fiche-aside { position: static; max-height: none; }
+  #fiche-liste, #onglet-atelier .fiche-aside { overflow-y: visible; }
+}
 #fiche-detail { display: flex; flex-direction: column; gap: var(--gap); }
 
 .run-item {

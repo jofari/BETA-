@@ -37,6 +37,7 @@ import pathlib
 from datetime import UTC, datetime
 
 from beta import config
+from beta.protocole import holdout
 
 log = logging.getLogger("beta.protocole")
 
@@ -54,6 +55,10 @@ ESSAIS_INITIAUX = 30
 # Les deux familles du compteur (Jonas, 23/10). La dette de 30 est celle du trading actif :
 # l'invest n'a herite d'aucun essai anterieur au registre.
 FAMILLES = ("trading", "invest")
+# Batteries qui jugent une experience (09/12/2026) : S1-S10, ou la batterie v2 de Jonas.
+BATTERIES = ("v1", "v2")
+# L'issue ecrite par une ouverture du hors echantillon (batterie v2) : ce n'est pas un verdict.
+OUVERTURE_HORS_ECHANTILLON = "hors_echantillon_ouvert"
 DETTE_INITIALE = {"trading": ESSAIS_INITIAUX, "invest": 0}
 
 # Le registre n'a eu de champ `famille_compteur` qu'a partir du 23/10. Pour les lignes
@@ -245,6 +250,44 @@ def runs_journalises(chemin: pathlib.Path | None = None) -> list[dict]:
     return _lignes(chemin or JOURNAL_RUNS)
 
 
+def hors_echantillon_ouvert(id_exp: str, empreinte: str | None = None,
+                            chemin: pathlib.Path | None = None) -> dict | None:
+    """La premiere ouverture du hors echantillon pour (experience, candidate), ou None.
+
+    Batterie v2 : « hors echantillon jamais vu pendant la conception, utilise une seule
+    fois ». La candidate est identifiee par son EMPREINTE (code + parametres) : la meme
+    candidate ne le relit pas sous un autre reglage de run apres avoir vu le resultat.
+    Sans empreinte : la premiere ouverture de l'experience, quelle que soit la candidate.
+    """
+    for entree in runs_journalises(chemin):
+        if (entree.get("split") == holdout.HOLDOUT and entree.get("experience") == id_exp
+                and (empreinte is None or entree.get("empreinte") == empreinte)):
+            return entree
+    return None
+
+
+def journaliser_ouverture(run_id: str, id_experience: str, candidate: str, empreinte: str, *,
+                          run_echantillon: str, fin: str, graine: int,
+                          chemin: pathlib.Path | None = None) -> dict:
+    """Ecrit l'ouverture du hors echantillon (batterie v2) AVANT toute lecture de prix.
+
+    Contrairement a `enregistrer_run`, une ecriture impossible LEVE : un hors echantillon lu
+    sans etre journalise pourrait etre rouvert sans limite (relecture critique du 09/12). La
+    ligne compte comme toute mesure (un run distinct de plus au compteur). Elle porte le run
+    en echantillon qui l'a ouvert et la derniere bougie lue : un rejeu ne relit que cela, et
+    seulement pour ce run-la.
+    """
+    entree = {"run_id": run_id, "experience": id_experience, "candidate": candidate,
+              "empreinte": empreinte, "issue": OUVERTURE_HORS_ECHANTILLON,
+              "date": datetime.now(UTC).isoformat(), "split": holdout.HOLDOUT,
+              "run_echantillon": run_echantillon, "fin_hors_echantillon": fin,
+              "graine": int(graine)}
+    _ajouter(entree, chemin or JOURNAL_RUNS)
+    log.warning("HORS ECHANTILLON OUVERT : '%s', candidate %s (run %s). Une seule fois.",
+                id_experience, candidate, run_echantillon)
+    return entree
+
+
 def compteur_runs(chemin: pathlib.Path | None = None) -> int:
     """Le nombre de mesures distinctes reellement effectuees. A comparer a `compteur()`."""
     return len({e["run_id"] for e in runs_journalises(chemin) if e.get("run_id")})
@@ -310,6 +353,11 @@ def preenregistrer(id_exp: str, hypothese: str, metrique_primaire: str,
     (`beta.stats.pbo`, seuil `batterie.SEUIL_PBO`) — sinon le preenregistrement est refuse.
     """
     _verifier_famille(famille_compteur)
+    if extra.get("batterie", "v1") not in BATTERIES:
+        raise ProtocoleError(f"'{id_exp}' : batterie inconnue {extra.get('batterie')!r} "
+                             f"(connues : {', '.join(BATTERIES)})")
+    if extra.get("batterie") == "v2":
+        extra["puissance"] = verifier_v2(id_exp, split_autorise, extra)
     if n_configurations > 1 and "pbo" not in regle_de_decision:
         raise ProtocoleError(
             f"'{id_exp}' choisit parmi {n_configurations} reglages : la regle de decision "
@@ -337,6 +385,70 @@ def preenregistrer(id_exp: str, hypothese: str, metrique_primaire: str,
     return entree
 
 
+def _nombre_positif(valeur) -> bool:
+    try:
+        x = float(valeur)
+    except (TypeError, ValueError):
+        return False
+    return x > 0 and x == x and x != float("inf")
+
+
+def verifier_v2(id_exp: str, split_autorise: str, champs: dict) -> dict:
+    """Ce qu'un preenregistrement v2 doit fixer avant la mesure. Rend le calcul de puissance.
+
+    Refuse — avant que l'essai soit paye au compteur — un preenregistrement :
+    - sans hors echantillon autorise : la phase 3 est obligatoire, sans elle le verdict ne
+      peut pas depasser INDECIDABLE ;
+    - sans `edge_vise_r` (R par trade vise, > 0), `n_trades_attendu` (trades de la sequence
+      sans chevauchement, comptes avant la mesure), `take_profit_r` (la cible du run, qui fixe
+      la borne de l'ecart-type : le moteur refuse un run v2 qui en change) ou `crans`
+      ({parametre: pas > 0}, le plateau de la phase 2) ;
+    - sans `type_strategie` (Jonas 10/12/2026 : il choisit la reference de la phase 4,
+      invariant n° 6) ni `graine` (entier >= 0, V2-22 : une seule graine par strategie, le
+      moteur refuse les autres — sinon on tirerait plusieurs placebos et garderait le
+      meilleur) ;
+    - dont la puissance attendue est insuffisante : l'issue serait INDECIDABLE par
+      construction, et l'essai serait paye pour rien (texte de Jonas : « calcule avant le
+      test »).
+    """
+    # import tardif : le registre reste au bas de la pile
+    from beta.stats import batterie_v2, puissance
+
+    if split_autorise != holdout.HOLDOUT:
+        raise ProtocoleError(f"'{id_exp}' (batterie v2) : la phase 3 exige le hors echantillon, "
+                             "donc split_autorise='holdout' (il ne sera ouvert que si les "
+                             "phases 0 a 2 passent)")
+    manquants = [c for c in ("edge_vise_r", "n_trades_attendu", "take_profit_r")
+                 if not _nombre_positif(champs.get(c))]
+    crans = champs.get("crans")
+    if not isinstance(crans, dict) or not crans \
+            or not all(_nombre_positif(v) for v in crans.values()):
+        manquants.append("crans ({parametre: pas > 0}, un par parametre choisi)")
+    if champs.get("type_strategie") not in batterie_v2.TYPES_STRATEGIE:
+        manquants.append(f"type_strategie (un de {batterie_v2.TYPES_STRATEGIE})")
+    graine = champs.get("graine")
+    if isinstance(graine, bool) or not isinstance(graine, int) or graine < 0:
+        manquants.append("graine (entier >= 0, fixee une fois pour toutes)")
+    if champs.get("sigma_r_suppose") is not None \
+            and not _nombre_positif(champs["sigma_r_suppose"]):
+        manquants.append("sigma_r_suppose (> 0 s'il est donne)")
+    if manquants:
+        raise ProtocoleError(f"'{id_exp}' (batterie v2) : champs absents ou invalides : "
+                             f"{manquants}")
+    calcul = puissance.au_preenregistrement(
+        float(champs["edge_vise_r"]), int(champs["n_trades_attendu"]),
+        sigma_r_suppose=champs.get("sigma_r_suppose"),
+        take_profit_r=champs.get("take_profit_r"))
+    if not calcul["suffisante"]:
+        raise ProtocoleError(
+            f"'{id_exp}' (batterie v2) : puissance insuffisante — {calcul['n_trades_attendu']} "
+            f"trades attendus, soit {calcul['n_effectif_attendu']:.0f} effectifs, pour "
+            f"{calcul['n_requis']} requis (edge vise {calcul['edge_vise_r']:g} R, ecart-type "
+            f"{calcul['sigma_r']:g} R, {calcul['source_sigma']}). L'issue serait INDECIDABLE "
+            "par construction : l'essai n'est pas paye.")
+    return calcul
+
+
 def amender(id_exp: str, raison: str, chemin: pathlib.Path | None = None,
             **champs) -> dict:
     """Modifie un preenregistrement AVANT mesure, en laissant la trace du changement.
@@ -358,11 +470,16 @@ def amender(id_exp: str, raison: str, chemin: pathlib.Path | None = None,
     if dernier and dernier.get("statut") in ("mesure", "clos", "abandonne"):
         raise ProtocoleError(f"'{id_exp}' est {dernier['statut']} : on n'amende pas "
                              "un preenregistrement apres avoir vu le resultat")
+    if hors_echantillon_ouvert(id_exp) is not None:
+        raise ProtocoleError(f"'{id_exp}' : le hors echantillon a deja ete ouvert (batterie "
+                             "v2) — on n'amende pas un preenregistrement apres l'avoir lu")
     origine = exiger(id_exp, chemin)
     entree = {**origine, **champs, "id": id_exp,
               "date": datetime.now(UTC).date().isoformat(), "statut": "preenregistre",
               "amendement": raison,
               "amende_depuis": origine.get("date")}
+    if entree.get("batterie") == "v2":
+        entree["puissance"] = verifier_v2(id_exp, entree.get("split_autorise", ""), entree)
     _ajouter(entree, chemin)
     log.info("experience '%s' amendee : %s", id_exp, raison)
     return entree
