@@ -41,7 +41,7 @@ Tout ce qui attend une réponse, en une table. Le détail des sections closes es
 | **D** | Règle d'agrégation d'un lot de variantes (« au moins une sur 3 »), écrite par Claude pour R13 et R14 sans validation | 04/11 | archives, § Rapport écrit par le programme |
 | **MDE avant mesure** | Faut-il que le programme calcule un plus petit effet détectable AVANT la mesure (demande un σ(R) supposé) ? | 04/11 | archives, même § |
 | **Portes 2 à 9** | Audit des portes du 05/11 : les correctifs de calcul sont dans `main` (`1cac36f`) ; restent huit changements de RÈGLE — S8 à volatilité égale, même fenêtre, test de Memmel · S4 jugée sur le drawdown · S2 avec la variance empirique des Sharpe · S1 à q = 0,05 · S10 incalculable · S9 contre les seules candidates retenues · S5 sur toutes les paires · S7 contre zéro ou contre le hold | 05/11 | `/root/rapports/2026-11-05_audit-portes-batterie.md` (VPS) ; outils prêts : § 15/11 ci-dessous |
-| **MOMENTUM30_BTC** | Relire le préenregistrement et qualifier (recherche ou exploration), puis décider de la suite (paper, ouverture unique du hold-out 2025+) | 10/11 | § ci-dessous |
+| **MOMENTUM30_BTC** | Relire le préenregistrement et qualifier (recherche ou exploration), puis décider de la suite. **13/12 : le hold-out 2025+ n'est pas vierge pour cette règle** ; défaut proposé = ligne d'arrivée en forward (paper) | 10/11 | § ci-dessous |
 | **MOMENTUM30_BTC_GARDE** | Mesurée le 19/11 à la demande de Jonas (« entre-la dans BETA en candidate invest ») : momentum 30 j sur le BTC + garde de baisse de 20 %. **Verdict du programme : INFIRMÉE** (conditions d et e fausses : MDD −55,2 % contre −47,4 % sans garde, Sharpe 1,02 contre 1,16). Exploration (période déjà vue). Attend : relecture ; avis de Claude = ne plus empiler de variantes sur 2019-2024, décider de la suite de MOMENTUM30_BTC | 19/11 | `rapports/MOMENTUM30_BTC_GARDE/` |
 | **Fiche de robustesse** | Brancher la fiche informative du 15/11 dans le rapport d'expérience du programme, ou la garder à part ? | 15/11 | § 15/11 ci-dessous |
 | **Cascade de liquidation – version 1** | Lecture de « hold-out sur la période 2 » (interprétation de Claude, à confirmer) ; relecture du préenregistrement (gelé le 05/12, option 2) | 04/12 | § Cascade de liquidation ci-dessous |
@@ -130,6 +130,29 @@ MDD meilleurs que le hold ET p retenue des deux nulls du test invest < 0,05.
 ou exploration : tant qu'il n'a pas relu, c'est une exploration, un résultat d'exploration ne
 prouve rien) ; (2) suite éventuelle : paper BTC perpétuel et/ou ouverture unique du hold-out
 2025+, sans aucun réglage avant. Aucun réglage n'a été fait ni ne sera fait sans décision.
+
+### Ligne d'arrivée du momentum 30 j (13/12/2026) — PROPOSÉE, pas encore tranchée
+
+Jonas, le 11/12 : « le problème de ce genre de projet, c'est de ne jamais vraiment voir de fin ».
+Claude avait proposé : relecture → ouverture unique du hold-out 2025+ → petit capital réel.
+Deux faits vérifiés le 13/12 retirent au hold-out son rôle de juge :
+
+1. **Il n'est pas vierge pour cette règle.** ARIT l'a mesurée le 05/09 jusqu'en 09/2026 (Sharpe
+   BTC 0,98 sur 2023 → 09/2026, 1,00 sur tout), et L = 30 est le meilleur lookback de ce balayage.
+   Le préenregistrement le disait (« snooping partiel assumé ») ; Claude a dit le contraire à
+   Jonas le 11/12 (« des données que personne n'a regardées ») : c'était faux.
+2. **Il départage mal la règle du hasard.** Critère « Sharpe meilleur ET chute moins profonde que
+   le hold », périodes fictives tirées du train : sur 711 jours (2025-01-01 → 12/12/2026), la
+   règle passe 71 % du temps si l'edge est vrai, des périodes d'exposition au hasard 38 %. Sur un
+   an : 62 % contre 39 %. Source : `apprentissage/puissance_holdout.py` (train du PC, 2021-2024 ;
+   funding moyen et cash à 0 : ordres de grandeur).
+
+**Défaut proposé** : (1) Jonas relit le préenregistrement ; (2) on n'ouvre pas le hold-out pour
+« valider » cette règle, on le traite comme consommé pour elle (précédent : invariant n° 5, voies
+A/B/C) ; (3) paper forward de la règle telle quelle, critères et date de fin écrits avant le
+premier jour ; (4) argent réel : seulement sur un oui explicite, avec une perte maximale en euros
+fixée par Jonas. Le forward non plus ne donnera pas de certitude en un an : il vérifie
+l'exécution et borne la perte.
 
 
 ## 2026-11-15 — Deux formules corrigées, outils informatifs ajoutés (Claude, sur « je te fais confiance »)
